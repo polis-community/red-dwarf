@@ -1,40 +1,25 @@
-from typing import TypedDict
+from typing import Literal, TypeAlias
 
 import numpy as np
 import pandas as pd
 
 from reddwarf.types.agora import RankedConsensusResult, RankedConsensusStatement
+from reddwarf.types.polis import PolisConsensus, PolisConsensusStatement
 from reddwarf.utils.matrix import VoteMatrix
 from reddwarf.utils.stats import (
     apply_bh_with_vote_filter,
     calculate_comment_statistics,
-    format_comment_stats,
+    format_consensus_stats,
     is_significant,
+    to_polis_consensus_statement,
     votes,
     z_to_pvalue,
 )
 
-
-class ConsensusStatement(TypedDict):
-    """
-    A dictionary representing a consensus statement with its statistics.
-    """
-
-    tid: int
-    n_success: int
-    n_trials: int
-    p_success: float
-    p_test: float
-    cons_for: str
-
-
-class ConsensusResult(TypedDict):
-    """
-    A dictionary containing lists of consensus statements for agreement and disagreement.
-    """
-
-    agree: list[ConsensusStatement]
-    disagree: list[ConsensusStatement]
+# A consensus statement with its statistics, in Polis format.
+ConsensusStatement: TypeAlias = PolisConsensusStatement
+# Lists of consensus statements for agreement and disagreement, in Polis format.
+ConsensusResult: TypeAlias = PolisConsensus
 
 
 # TODO: Allow setting `pick_max`, `prob_threshold`, or `confidence`` to `None` in
@@ -109,16 +94,18 @@ def select_consensus_statements(
     df["consensus_disagree_rank"] = disagree_candidates["consensus_disagree_rank"]
 
     # Select top N agree/disagree statements
+    top_agree: list[PolisConsensusStatement]
+    top_disagree: list[PolisConsensusStatement]
     if agree_candidates.empty:
         top_agree = []
     else:
         top_agree = [
             # Drop the cons-for key from final output.
-            {k: v for k, v in st.items() if k != "cons-for"}
-            for st in agree_candidates.sort_values("consensus_agree_rank")
+            to_polis_consensus_statement(format_consensus_stats(row))
+            for _, row in agree_candidates.sort_values("consensus_agree_rank")
             .head(pick_max)
             .reset_index()
-            .apply(format_comment_stats, axis=1)
+            .iterrows()
         ]
 
     if disagree_candidates.empty:
@@ -126,11 +113,11 @@ def select_consensus_statements(
     else:
         top_disagree = [
             # Drop the cons-for key from final output.
-            {k: v for k, v in st.items() if k != "cons-for"}
-            for st in disagree_candidates.sort_values("consensus_disagree_rank")
+            to_polis_consensus_statement(format_consensus_stats(row))
+            for _, row in disagree_candidates.sort_values("consensus_disagree_rank")
             .head(pick_max)
             .reset_index()
-            .apply(format_comment_stats, axis=1)
+            .iterrows()
         ]
 
     return {
@@ -181,10 +168,10 @@ def rank_consensus_statements(
         df: pd.DataFrame,
         z_col: str,
         effect_col: str,
-        direction: str,
+        direction: Literal["agree", "disagree"],
     ) -> list[RankedConsensusStatement]:
-        p_values = z_to_pvalue(df[z_col].values)
-        effect_sizes = df[effect_col].values
+        p_values = np.asarray(z_to_pvalue(df[z_col].to_numpy()))
+        effect_sizes = df[effect_col].to_numpy()
 
         has_votes = (df["na"].values > 0) | (df["nd"].values > 0)
         selected_mask, adjusted = apply_bh_with_vote_filter(

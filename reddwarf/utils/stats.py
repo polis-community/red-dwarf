@@ -1,13 +1,15 @@
 from types import SimpleNamespace
-from typing import Literal
+from typing import Literal, TypeAlias, cast
 
 import numpy as np
 import pandas as pd
 from numpy.typing import ArrayLike, NDArray
 from scipy.stats import norm
+from typing_extensions import TypedDict
 
 from reddwarf.types.agora import RankedRepnessStatement
 from reddwarf.types.polis import (
+    PolisConsensusStatement,
     PolisRepness,
     PolisRepnessStatement,
 )
@@ -454,7 +456,112 @@ def calculate_comment_statistics(
     )
 
 
-def format_comment_stats(statement: pd.Series) -> PolisRepnessStatement:
+Direction: TypeAlias = Literal["agree", "disagree"]
+
+# Consensus stats as formatted by `format_comment_stats`, before the "cons-for" key
+# is dropped from the final Polis output.
+FormattedConsensusStatement = TypedDict(
+    "FormattedConsensusStatement",
+    {
+        "tid": int,
+        "n-success": int,
+        "n-trials": int,
+        "p-success": float,
+        "p-test": float,
+        "cons-for": Direction,
+    },
+)
+
+_AGREE_FIELDS = {
+    "n-success": "na",
+    "p-success": "pa",
+    "p-test": "pat",
+    "repness": "ra",
+    "repness-test": "rat",
+}
+_DISAGREE_FIELDS = {
+    "n-success": "nd",
+    "p-success": "pd",
+    "p-test": "pdt",
+    "repness": "rd",
+    "repness-test": "rdt",
+}
+
+
+def _pick_direction(
+    score_agree: float, score_disagree: float
+) -> tuple[Direction, dict[str, str]]:
+    if score_agree > score_disagree:
+        return "agree", _AGREE_FIELDS
+    return "disagree", _DISAGREE_FIELDS
+
+
+def format_repness_stats(statement: pd.Series) -> PolisRepnessStatement:
+    """
+    Format internal group-repness statistics into concise agree/disagree Polis format.
+
+    Args:
+        statement (pd.Series): A dataframe row with statement stats in verbose format,
+            including the `rat` and `rdt` repness test columns.
+
+    Returns:
+        PolisRepnessStatement: A dict with keys matching expected Polis format.
+    """
+    direction, fields = _pick_direction(
+        float(statement["rat"]), float(statement["rdt"])
+    )
+    return {
+        "tid": int(statement["statement_id"]),
+        "n-success": int(statement[fields["n-success"]]),
+        "n-trials": int(statement["ns"]),
+        "p-success": float(statement[fields["p-success"]]),
+        "p-test": float(statement[fields["p-test"]]),
+        "repness": float(statement[fields["repness"]]),
+        "repness-test": float(statement[fields["repness-test"]]),
+        "repful-for": direction,
+    }
+
+
+def format_consensus_stats(statement: pd.Series) -> FormattedConsensusStatement:
+    """
+    Format internal consensus statistics into concise agree/disagree format.
+
+    Args:
+        statement (pd.Series): A dataframe row with statement stats in verbose format.
+
+    Returns:
+        FormattedConsensusStatement: A dict with keys matching expected Polis format,
+            plus a "cons-for" direction key.
+    """
+    direction, fields = _pick_direction(
+        float(statement["pat"]), float(statement["pdt"])
+    )
+    return {
+        "tid": int(statement["statement_id"]),
+        "n-success": int(statement[fields["n-success"]]),
+        "n-trials": int(statement["ns"]),
+        "p-success": float(statement[fields["p-success"]]),
+        "p-test": float(statement[fields["p-test"]]),
+        "cons-for": direction,
+    }
+
+
+def to_polis_consensus_statement(
+    statement: FormattedConsensusStatement,
+) -> PolisConsensusStatement:
+    """Drop the "cons-for" key, which Polis omits from its consensus output."""
+    return {
+        "tid": statement["tid"],
+        "n-success": statement["n-success"],
+        "n-trials": statement["n-trials"],
+        "p-success": statement["p-success"],
+        "p-test": statement["p-test"],
+    }
+
+
+def format_comment_stats(
+    statement: pd.Series,
+) -> PolisRepnessStatement | FormattedConsensusStatement:
     """
     Format internal statistics into concise agree/disagree format.
     Uses either consensus style or group-repness style depending on available fields.
@@ -463,55 +570,11 @@ def format_comment_stats(statement: pd.Series) -> PolisRepnessStatement:
         statement (pd.Series): A dataframe row with statement stats in verbose format.
 
     Returns:
-        PolisRepnessStatement: A dict with keys matching expected Polis format.
+        A dict with keys matching expected Polis format.
     """
-    has_repness = "rat" in statement and "rdt" in statement
-    format_style = "group-repness" if has_repness else "consensus"
-
-    # Define the field mappings
-    agree_fields = {
-        "n-success": "na",
-        "p-success": "pa",
-        "p-test": "pat",
-        "repness": "ra",
-        "repness-test": "rat",
-    }
-    disagree_fields = {
-        "n-success": "nd",
-        "p-success": "pd",
-        "p-test": "pdt",
-        "repness": "rd",
-        "repness-test": "rdt",
-    }
-
-    # Select score source
-    if format_style == "group-repness":
-        score_agree = float(statement["rat"])
-        score_disagree = float(statement["rdt"])
-    else:
-        score_agree = float(statement["pat"])
-        score_disagree = float(statement["pdt"])
-
-    use_agree = score_agree > score_disagree
-    fields = agree_fields if use_agree else disagree_fields
-    direction = "agree" if use_agree else "disagree"
-
-    result = {
-        "tid": int(statement["statement_id"]),
-        "n-success": int(statement[fields["n-success"]]),
-        "n-trials": int(statement["ns"]),
-        "p-success": float(statement[fields["p-success"]]),
-        "p-test": float(statement[fields["p-test"]]),
-    }
-
-    if format_style == "group-repness":
-        result["repness"] = float(statement[fields["repness"]])
-        result["repness-test"] = float(statement[fields["repness-test"]])
-        result["repful-for"] = direction
-    else:
-        result["cons-for"] = direction
-
-    return result
+    if "rat" in statement and "rdt" in statement:
+        return format_repness_stats(statement)
+    return format_consensus_stats(statement)
 
 
 def calculate_comment_statistics_dataframes(
@@ -706,12 +769,12 @@ def select_representative_statements(
     Returns:
         PolisRepness: A dict object with lists of statements keyed to groups, matching Polis format.
     """
-    repness = {}
+    repness: PolisRepness = {}
     # TODO: Should this be done elsewhere? A column in MultiIndex dataframe?
     mod_out_mask = grouped_stats_df.index.get_level_values("statement_id").isin(
         mod_out_statement_ids
     )
-    grouped_stats_df = grouped_stats_df[~mod_out_mask]  # type: ignore
+    grouped_stats_df = grouped_stats_df[~mod_out_mask]
     for gid, group_df in grouped_stats_df.groupby(level="group_id"):
         # Bring statement_id into regular column.
         group_df = group_df.reset_index()
@@ -738,7 +801,7 @@ def select_representative_statements(
             sufficient_statements = (
                 pd.DataFrame(
                     [
-                        format_comment_stats(row)
+                        format_repness_stats(row)
                         for _, row in sufficient_statements.iterrows()
                     ]
                 )
@@ -750,27 +813,28 @@ def select_representative_statements(
 
         if best_agree is not None:
             n_agree = int(best_agree["na"])
-            best_agree = format_comment_stats(best_agree)
-            best_agree.update({"n-agree": n_agree, "best-agree": True})
-            best_head = [best_agree]
+            best_agree_statement = format_repness_stats(best_agree)
+            best_agree_statement["n-agree"] = n_agree
+            best_agree_statement["best-agree"] = True
+            best_head = [best_agree_statement]
         elif best_overall is not None:
-            best_overall = format_comment_stats(best_overall)
-            best_head = [best_overall]
+            best_head = [format_repness_stats(best_overall)]
         else:
             best_head = []
 
         head_statement_ids = {statement["tid"] for statement in best_head}
         selected = best_head + [
-            row.to_dict()
+            # Rows were built from format_repness_stats() output above.
+            cast(PolisRepnessStatement, row.to_dict())
             for _, row in sufficient_statements.iterrows()
             if row["tid"] not in head_statement_ids
         ]
         selected = selected[:pick_max]
         # Does the work of agrees-before-disagrees sort in polismath, since "a" before "d".
         selected = sorted(selected, key=lambda row: row["repful-for"])
-        repness[gid] = selected
+        repness[int(gid)] = selected
 
-    return repness  # type:ignore
+    return repness
 
 
 def rank_representative_statements(
@@ -792,7 +856,7 @@ def rank_representative_statements(
     mod_out_mask = grouped_stats_df.index.get_level_values("statement_id").isin(
         mod_out_statement_ids
     )
-    grouped_stats_df = grouped_stats_df[~mod_out_mask]  # type: ignore
+    grouped_stats_df = grouped_stats_df[~mod_out_mask]
 
     result: dict[int, list[RankedRepnessStatement]] = {}
 

@@ -524,11 +524,13 @@ def calculate_projection_silhouette_score(
     clusterer_model: ClustererModel,
 ) -> float | None:
     """Calculate the candidate silhouette score from a prepared PCA projection."""
+    if clusterer_model.labels_ is None:
+        return None
     return calculate_kmeans_silhouette_score(
         X_to_cluster=projection.participants_df.loc[
             projection.participant_ids_to_cluster,
             ["x", "y"],
-        ].values,
+        ].to_numpy(),
         labels=clusterer_model.labels_,
     )
 

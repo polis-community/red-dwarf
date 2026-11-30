@@ -38,7 +38,7 @@ def get_reducer(
             return ReducerCls(
                 n_components=n_components,
                 random_state=random_state,
-                n_neighbors=n_neighbors,  # type:ignore
+                n_neighbors=n_neighbors,
                 **reducer_kwargs,
             )
         case "pca" | _:

@@ -66,7 +66,7 @@ def run_pipeline(
     candidate_group_counts: base.CandidateGroupCounts = None,
 ) -> base.TypedPolisPipelineResult:
     return base.run_pipeline(
-        votes=list(votes),
+        votes=[dict(vote) for vote in votes],
         reducer=reducer,
         reducer_kwargs=reducer_kwargs or {},
         clusterer=clusterer,
