@@ -14,6 +14,8 @@ make test            # Run unit tests (pytest)
 make test-nb         # Test Jupyter notebooks
 make test-cov        # Tests with coverage report
 make test-all        # Unit + notebook + docs tests
+make lint            # Check linting + formatting (ruff)
+make format          # Auto-fix lint + format (ruff)
 make docs-serve      # Serve MkDocs locally (localhost:8000)
 make clear-test-cache  # Clear HTTP request cache from tests
 ```

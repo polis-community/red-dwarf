@@ -41,6 +41,14 @@ test-cram: ## Run cram snapshot tests
 test-cram-update: ## Update cram snapshot tests (interactive)
 	$(UV_RUN) cram -i tests/cram/*.t
 
+lint: ## Check linting and formatting via ruff
+	$(UV_RUN) ruff check .
+	$(UV_RUN) ruff format --check .
+
+format: ## Auto-fix lint issues and format code via ruff
+	$(UV_RUN) ruff check --fix .
+	$(UV_RUN) ruff format .
+
 test-all: test test-nb test-cram docs-build ## Run unit, notebook, and cram tests
 
 # Small hint to remove gitignore'd python version file, which can confuse usage of uv.
