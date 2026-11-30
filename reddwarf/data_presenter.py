@@ -4,6 +4,7 @@ import numpy as np
 
 from reddwarf.exceptions import try_import
 from reddwarf.implementations.base import PolisClusteringResult
+from reddwarf.sklearn.cluster import PolisKMeans
 from reddwarf.types.polis import PolisRepness
 from reddwarf.utils.consensus import ConsensusResult
 
@@ -50,7 +51,9 @@ def generate_figure_polis(
             [
                 coord_data,
                 np.asarray(
-                    result.clusterer.init_centers_used_ if result.clusterer else []
+                    result.clusterer.init_centers_used_
+                    if isinstance(result.clusterer, PolisKMeans)
+                    else []
                 ),
             ]
         )
@@ -223,14 +226,15 @@ def print_consensus(consensus: ConsensusResult, statements_data: list[dict]) -> 
     Returns:
         None
     """
-    for direction, statements in consensus.items():
+    for direction in ("agree", "disagree"):
+        statements = consensus[direction]
         print(f"## FOR {direction.upper()}MENT")
         print()
         if not statements:
             print("None.")
             print()
         else:
-            for cons_st in list(statements):
+            for cons_st in statements:
                 st_data = [
                     st for st in statements_data if st["statement_id"] == cons_st["tid"]
                 ][0]

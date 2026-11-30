@@ -85,7 +85,7 @@ def generate_raw_matrix(
     if cutoff:
         votes = filter_votes(votes=votes, cutoff=cutoff)
 
-    raw_matrix = pd.DataFrame.from_dict(votes)
+    raw_matrix = pd.DataFrame(votes)
     raw_matrix = raw_matrix.pivot(
         values="vote",
         index="participant_id",

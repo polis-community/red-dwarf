@@ -61,6 +61,7 @@ dev = [
     "pytest-cov>=4.0.0",
     "pytest>=7.0.0",
     "ruff>=0.17.0,<0.18",  # Formatter style can change between minor versions.
+    "ty==0.0.114",  # Pre-1.0: diagnostics can change between any releases.
 ]
 
 [dependency-groups]
@@ -89,6 +90,7 @@ dev = [
     "pytest-cov>=4.0.0",
     "pytest>=6.0.0",
     "ruff>=0.17.0,<0.18",  # Formatter style can change between minor versions.
+    "ty==0.0.114",  # Pre-1.0: diagnostics can change between any releases.
 ]
 
 [tool.ruff]
@@ -117,3 +119,9 @@ ignore = [
 "tests/**" = ["F401", "F811"]
 # Star imports re-export the public API.
 "**/__init__.py" = ["F403"]
+
+[tool.ty.src]
+include = ["reddwarf"]
+
+[tool.ty.terminal]
+error-on-warning = true

@@ -45,9 +45,8 @@ def expand_group_clusters_with_participants(
         ]
 
         # Create the new group object with expanded participant IDs
-        expanded_group = {
+        expanded_group: PolisGroupClusterExpanded = {
             **group,
-            "id": group["id"],
             "members": group_participant_ids,
         }
 
