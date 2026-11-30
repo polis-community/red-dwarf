@@ -16,7 +16,6 @@ make test-cov        # Tests with coverage report
 make test-all        # Unit + notebook + docs tests
 make lint            # Check linting + formatting (ruff)
 make typecheck       # Type-check reddwarf/ (ty)
-make typecheck       # Type-check reddwarf/ (ty)
 make format          # Auto-fix lint + format (ruff)
 make docs-serve      # Serve MkDocs locally (localhost:8000)
 make clear-test-cache  # Clear HTTP request cache from tests

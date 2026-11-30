@@ -38,8 +38,6 @@ class PolisBaseClusters(TypedDict):
     count: list[int]
 
 
-# Polis serializes statement stats with kebab-case keys, which only the functional
-# TypedDict syntax can express.
 PolisRepnessStatement = TypedDict(
     "PolisRepnessStatement",
     {

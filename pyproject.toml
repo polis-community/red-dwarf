@@ -121,7 +121,6 @@ ignore = [
 "**/__init__.py" = ["F403"]
 
 [tool.ty.src]
-# Tests aren't type-checked yet.
 include = ["reddwarf"]
 
 [tool.ty.terminal]

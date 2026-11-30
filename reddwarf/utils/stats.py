@@ -1,5 +1,5 @@
 from types import SimpleNamespace
-from typing import Literal, TypeAlias, cast
+from typing import Literal, TypeAlias
 
 import numpy as np
 import pandas as pd
@@ -458,10 +458,8 @@ def calculate_comment_statistics(
 
 Direction: TypeAlias = Literal["agree", "disagree"]
 
-# Consensus stats as formatted by `format_comment_stats`, before the "cons-for" key
-# is dropped from the final Polis output.
-FormattedConsensusStatement = TypedDict(
-    "FormattedConsensusStatement",
+ConsensusStatementWithDirection = TypedDict(
+    "ConsensusStatementWithDirection",
     {
         "tid": int,
         "n-success": int,
@@ -522,46 +520,29 @@ def format_repness_stats(statement: pd.Series) -> PolisRepnessStatement:
     }
 
 
-def format_consensus_stats(statement: pd.Series) -> FormattedConsensusStatement:
+def format_consensus_stats(statement: pd.Series) -> PolisConsensusStatement:
     """
-    Format internal consensus statistics into concise agree/disagree format.
+    Format internal consensus statistics into concise agree/disagree Polis format.
 
     Args:
         statement (pd.Series): A dataframe row with statement stats in verbose format.
 
     Returns:
-        FormattedConsensusStatement: A dict with keys matching expected Polis format,
-            plus a "cons-for" direction key.
+        PolisConsensusStatement: A dict with keys matching expected Polis format.
     """
-    direction, fields = _pick_direction(
-        float(statement["pat"]), float(statement["pdt"])
-    )
+    _, fields = _pick_direction(float(statement["pat"]), float(statement["pdt"]))
     return {
         "tid": int(statement["statement_id"]),
         "n-success": int(statement[fields["n-success"]]),
         "n-trials": int(statement["ns"]),
         "p-success": float(statement[fields["p-success"]]),
         "p-test": float(statement[fields["p-test"]]),
-        "cons-for": direction,
-    }
-
-
-def to_polis_consensus_statement(
-    statement: FormattedConsensusStatement,
-) -> PolisConsensusStatement:
-    """Drop the "cons-for" key, which Polis omits from its consensus output."""
-    return {
-        "tid": statement["tid"],
-        "n-success": statement["n-success"],
-        "n-trials": statement["n-trials"],
-        "p-success": statement["p-success"],
-        "p-test": statement["p-test"],
     }
 
 
 def format_comment_stats(
     statement: pd.Series,
-) -> PolisRepnessStatement | FormattedConsensusStatement:
+) -> PolisRepnessStatement | ConsensusStatementWithDirection:
     """
     Format internal statistics into concise agree/disagree format.
     Uses either consensus style or group-repness style depending on available fields.
@@ -574,7 +555,8 @@ def format_comment_stats(
     """
     if "rat" in statement and "rdt" in statement:
         return format_repness_stats(statement)
-    return format_consensus_stats(statement)
+    direction, _ = _pick_direction(float(statement["pat"]), float(statement["pdt"]))
+    return {**format_consensus_stats(statement), "cons-for": direction}
 
 
 def calculate_comment_statistics_dataframes(
@@ -791,6 +773,7 @@ def select_representative_statements(
 
         # Track the best, even if doesn't meet sufficient minimum, to have at least one.
         best_overall = None
+        ranked_statements: list[PolisRepnessStatement] = []
         if len(sufficient_statements) == 0:
             for _, row in group_df.iterrows():
                 if beats_best_by_repness_test(row, best_overall):
@@ -798,18 +781,16 @@ def select_representative_statements(
         else:
             # Finalize statements into output format.
             # TODO: Figure out how to finalize only at end in output. Change repness_metric?
-            sufficient_statements = (
-                pd.DataFrame(
-                    [
-                        format_repness_stats(row)
-                        for _, row in sufficient_statements.iterrows()
-                    ]
-                )
-                # Create a column to sort repnress, then remove.
+            formatted = [
+                format_repness_stats(row) for _, row in sufficient_statements.iterrows()
+            ]
+            ranked_order = (
+                pd.DataFrame(formatted)
                 .assign(repness_metric=repness_metric)
                 .sort_values(by="repness_metric", ascending=False)
-                .drop(columns="repness_metric")
+                .index
             )
+            ranked_statements = [formatted[i] for i in ranked_order]
 
         if best_agree is not None:
             n_agree = int(best_agree["na"])
@@ -824,10 +805,9 @@ def select_representative_statements(
 
         head_statement_ids = {statement["tid"] for statement in best_head}
         selected = best_head + [
-            # Rows were built from format_repness_stats() output above.
-            cast(PolisRepnessStatement, row.to_dict())
-            for _, row in sufficient_statements.iterrows()
-            if row["tid"] not in head_statement_ids
+            statement
+            for statement in ranked_statements
+            if statement["tid"] not in head_statement_ids
         ]
         selected = selected[:pick_max]
         # Does the work of agrees-before-disagrees sort in polismath, since "a" before "d".

@@ -11,14 +11,11 @@ from reddwarf.utils.stats import (
     calculate_comment_statistics,
     format_consensus_stats,
     is_significant,
-    to_polis_consensus_statement,
     votes,
     z_to_pvalue,
 )
 
-# A consensus statement with its statistics, in Polis format.
 ConsensusStatement: TypeAlias = PolisConsensusStatement
-# Lists of consensus statements for agreement and disagreement, in Polis format.
 ConsensusResult: TypeAlias = PolisConsensus
 
 
@@ -100,8 +97,7 @@ def select_consensus_statements(
         top_agree = []
     else:
         top_agree = [
-            # Drop the cons-for key from final output.
-            to_polis_consensus_statement(format_consensus_stats(row))
+            format_consensus_stats(row)
             for _, row in agree_candidates.sort_values("consensus_agree_rank")
             .head(pick_max)
             .reset_index()
@@ -112,8 +108,7 @@ def select_consensus_statements(
         top_disagree = []
     else:
         top_disagree = [
-            # Drop the cons-for key from final output.
-            to_polis_consensus_statement(format_consensus_stats(row))
+            format_consensus_stats(row)
             for _, row in disagree_candidates.sort_values("consensus_disagree_rank")
             .head(pick_max)
             .reset_index()
