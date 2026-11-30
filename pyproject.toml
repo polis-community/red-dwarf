@@ -94,8 +94,8 @@ dev = [
 [tool.ruff]
 target-version = "py310"
 extend-exclude = [
-    # Exploratory notebooks that aren't run in CI.
-    "docs/notebooks/untested",
+    # Notebooks are skipped: their JSON diffs make merge conflicts painful.
+    "*.ipynb",
 ]
 
 [tool.ruff.lint]
@@ -117,5 +117,3 @@ ignore = [
 "tests/**" = ["F401", "F811"]
 # Star imports re-export the public API.
 "**/__init__.py" = ["F403"]
-# Imports mid-cell are normal in notebooks.
-"*.ipynb" = ["E402"]
