@@ -1,7 +1,8 @@
-import pytest
 import numpy as np
-from numpy.testing import assert_array_equal, assert_allclose
+import pytest
+from numpy.testing import assert_allclose, assert_array_equal
 from sklearn.datasets import make_blobs
+
 from reddwarf.sklearn.cluster import BestPolisKMeans, PolisKMeans
 
 
@@ -44,7 +45,7 @@ class TestPolisKMeans:
             init="polis",
             init_centers=init_centers,
             max_iter=500,
-            random_state=42
+            random_state=42,
         )
 
         assert pkm.n_clusters == 3
@@ -132,13 +133,15 @@ class TestPolisKMeans:
 
     def test_polis_strategy_uses_unique_rows(self):
         """Test that polis strategy selects first unique rows."""
-        X = np.array([
-            [0, 0],
-            [1, 1],
-            [1, 1],  # duplicate
-            [2, 2],
-            [3, 3],
-        ])
+        X = np.array(
+            [
+                [0, 0],
+                [1, 1],
+                [1, 1],  # duplicate
+                [2, 2],
+                [3, 3],
+            ]
+        )
 
         pkm = PolisKMeans(n_clusters=3, init="polis")
         pkm.fit(X)
@@ -152,11 +155,13 @@ class TestPolisKMeans:
 
     def test_polis_strategy_insufficient_unique_rows(self):
         """Test that polis strategy raises error with insufficient unique rows."""
-        X = np.array([
-            [0, 0],
-            [0, 0],  # duplicate
-            [1, 1],
-        ])
+        X = np.array(
+            [
+                [0, 0],
+                [0, 0],  # duplicate
+                [1, 1],
+            ]
+        )
 
         pkm = PolisKMeans(n_clusters=3, init="polis")
 
@@ -189,7 +194,9 @@ class TestPolisKMeans:
         pkm = PolisKMeans(n_clusters=3, init="k-means++")
         pkm._init_strategy = "invalid"  # Bypass __init__ validation
 
-        with pytest.raises(ValueError, match=r"Unsupported init strategy.*k-means\+\+.*random.*polis"):
+        with pytest.raises(
+            ValueError, match=r"Unsupported init strategy.*k-means\+\+.*random.*polis"
+        ):
             pkm.fit(X)
 
     def test_reproducibility_with_random_state(self, simple_data):
@@ -232,10 +239,7 @@ class TestPolisKMeans:
         init_centers = X[:1]  # 1 center for 3 clusters
 
         pkm = PolisKMeans(
-            n_clusters=3,
-            init="k-means++",
-            init_centers=init_centers,
-            random_state=42
+            n_clusters=3, init="k-means++", init_centers=init_centers, random_state=42
         )
         pkm.fit(X)
 
@@ -252,10 +256,7 @@ class TestPolisKMeans:
         init_centers = X[:1]  # 1 center for 3 clusters
 
         pkm = PolisKMeans(
-            n_clusters=3,
-            init="random",
-            init_centers=init_centers,
-            random_state=42
+            n_clusters=3, init="random", init_centers=init_centers, random_state=42
         )
         pkm.fit(X)
 
@@ -272,10 +273,7 @@ class TestPolisKMeans:
         init_centers = X[:1]  # 1 center for 3 clusters
 
         pkm = PolisKMeans(
-            n_clusters=3,
-            init="polis",
-            init_centers=init_centers,
-            random_state=42
+            n_clusters=3, init="polis", init_centers=init_centers, random_state=42
         )
         pkm.fit(X)
 
@@ -292,7 +290,7 @@ class TestPolisKMeans:
         pkm = PolisKMeans(n_clusters=3, random_state=42)
         pkm.fit(X)
 
-        assert hasattr(pkm, 'cluster_centers_')
+        assert hasattr(pkm, "cluster_centers_")
         assert pkm.cluster_centers_.shape == (3, 2)
 
     def test_fit_produces_labels(self, simple_data):
@@ -301,8 +299,8 @@ class TestPolisKMeans:
         pkm = PolisKMeans(n_clusters=3, random_state=42)
         pkm.fit(X)
 
-        assert hasattr(pkm, 'labels_')
-        assert hasattr(pkm, 'labels_')
+        assert hasattr(pkm, "labels_")
+        assert hasattr(pkm, "labels_")
         assert pkm.labels_ is not None
         assert len(pkm.labels_) == len(X)
         assert pkm.labels_.min() == 0
@@ -362,8 +360,9 @@ class TestPolisKMeans:
         pkm = PolisKMeans(n_clusters=3, random_state=42)
         pkm.fit(X, sample_weight=sample_weight)
 
-        assert hasattr(pkm, 'cluster_centers_')
-        assert hasattr(pkm, 'labels_')
+        assert hasattr(pkm, "cluster_centers_")
+        assert hasattr(pkm, "labels_")
+
 
 class TestBestPolisKMeans:
     """Test suite for BestPolisKMeans class."""
@@ -399,7 +398,7 @@ class TestBestPolisKMeans:
             k_bounds=[3, 7],
             init="k-means++",
             init_centers=init_centers,
-            random_state=42
+            random_state=42,
         )
         assert bpk.init_centers is not None
 
@@ -427,8 +426,8 @@ class TestBestPolisKMeans:
         bpk.fit(X)
 
         assert isinstance(bpk.best_estimator_, PolisKMeans)
-        assert hasattr(bpk.best_estimator_, 'cluster_centers_')
-        assert hasattr(bpk.best_estimator_, 'labels_')
+        assert hasattr(bpk.best_estimator_, "cluster_centers_")
+        assert hasattr(bpk.best_estimator_, "labels_")
         assert bpk.best_estimator_.n_clusters == bpk.best_k_
 
     def test_fit_predict_returns_labels(self, simple_data):
@@ -515,9 +514,7 @@ class TestBestPolisKMeans:
         init_centers = X[:2]  # Use first 2 points as initial centers
 
         bpk = BestPolisKMeans(
-            k_bounds=[2, 4],
-            init_centers=init_centers,
-            random_state=42
+            k_bounds=[2, 4], init_centers=init_centers, random_state=42
         )
         bpk.fit(X)
 
@@ -531,7 +528,7 @@ class TestBestPolisKMeans:
         bpk.fit(X)
 
         assert bpk.best_estimator_ is not None
-        assert hasattr(bpk.best_estimator_, 'labels_')
+        assert hasattr(bpk.best_estimator_, "labels_")
         assert len(bpk.best_estimator_.labels_) == len(X)
 
     def test_cluster_centers_accessible(self, simple_data):

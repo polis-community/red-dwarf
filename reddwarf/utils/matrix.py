@@ -1,16 +1,17 @@
-import pandas as pd
-import numpy as np
-from sklearn.impute import SimpleImputer
-from typing import List, Dict, Optional, Literal, TypeAlias
-from reddwarf.exceptions import RedDwarfError
+from typing import Literal, TypeAlias
 
+import numpy as np
+import pandas as pd
+
+from reddwarf.exceptions import RedDwarfError
 
 VoteMatrix: TypeAlias = pd.DataFrame
 
+
 def filter_votes(
-        votes: List[Dict],
-        cutoff: Optional[int] = None,
-) -> List[Dict]:
+    votes: list[dict],
+    cutoff: int | None = None,
+) -> list[dict]:
     """
     Filters a list of votes.
 
@@ -40,19 +41,22 @@ def filter_votes(
         try:
             if cutoff > 1_300_000_000:
                 cutoff_timestamp = cutoff
-                votes = [v for v in votes if v['modified'] <= cutoff_timestamp]
+                votes = [v for v in votes if v["modified"] <= cutoff_timestamp]
             else:
                 cutoff_index = cutoff
                 votes = sorted(votes, key=lambda x: x["modified"])
                 votes = votes[:cutoff_index]
         except KeyError as e:
-            raise RedDwarfError("The `modified` key is missing from a vote object that must be sorted") from e
+            raise RedDwarfError(
+                "The `modified` key is missing from a vote object that must be sorted"
+            ) from e
 
     return votes
 
+
 def generate_raw_matrix(
-        votes: List[Dict],
-        cutoff: Optional[int] = None,
+    votes: list[dict],
+    cutoff: int | None = None,
 ) -> VoteMatrix:
     """
     Generates a raw vote matrix from a list of vote records.
@@ -87,7 +91,7 @@ def generate_raw_matrix(
         index="participant_id",
         columns="statement_id",
     )
-    
+
     # Ensure consistent column ordering regardless of statement_id type
     # Sort numerically if all columns can be converted to integers
     # If not all values can be converted to int, fall back to natural sorting
@@ -96,7 +100,7 @@ def generate_raw_matrix(
     except (ValueError, TypeError):
         sorted_columns = sorted(raw_matrix.columns)
     raw_matrix = raw_matrix.reindex(columns=sorted_columns)
-    
+
     # Ensure consistent index
     try:
         sorted_index = sorted(raw_matrix.index, key=lambda x: int(x))
@@ -106,7 +110,8 @@ def generate_raw_matrix(
 
     return raw_matrix
 
-def get_unvoted_statement_ids(vote_matrix: VoteMatrix) -> List[int]:
+
+def get_unvoted_statement_ids(vote_matrix: VoteMatrix) -> list[int]:
     """
     A method intended to be piped into a VoteMatrix DataFrame, returning list of unvoted statement IDs.
 
@@ -127,9 +132,10 @@ def get_unvoted_statement_ids(vote_matrix: VoteMatrix) -> List[int]:
 
     return null_column_ids
 
+
 def simple_filter_matrix(
-        vote_matrix: VoteMatrix,
-        mod_out_statement_ids: list[int] = [],
+    vote_matrix: VoteMatrix,
+    mod_out_statement_ids: list[int] = [],
 ) -> VoteMatrix:
     """
     The simple filter on the vote_matrix that is used by Polis prior to running PCA.
@@ -150,7 +156,10 @@ def simple_filter_matrix(
 
     return vote_matrix
 
-def get_clusterable_participant_ids(vote_matrix: VoteMatrix, vote_threshold: int) -> list:
+
+def get_clusterable_participant_ids(
+    vote_matrix: VoteMatrix, vote_threshold: int
+) -> list:
     """
     Find participant IDs that meet a vote threshold in a vote_matrix.
 
@@ -168,11 +177,11 @@ def get_clusterable_participant_ids(vote_matrix: VoteMatrix, vote_threshold: int
 
 
 def filter_matrix(
-        vote_matrix: VoteMatrix,
-        min_user_vote_threshold: int = 7,
-        active_statement_ids: List[int] = [],
-        keep_participant_ids: List[int] = [],
-        unvoted_filter_type: Literal["drop", "zero"] = "drop",
+    vote_matrix: VoteMatrix,
+    min_user_vote_threshold: int = 7,
+    active_statement_ids: list[int] = [],
+    keep_participant_ids: list[int] = [],
+    unvoted_filter_type: Literal["drop", "zero"] = "drop",
 ) -> VoteMatrix:
     """
     Generates a filtered vote matrix from a raw matrix and filter config.
@@ -194,15 +203,17 @@ def filter_matrix(
             4. participants who have not been explicitly selected to circumvent above filtering.
     """
     # Filter out moderated statements.
-    vote_matrix = vote_matrix.filter(active_statement_ids, axis='columns')
+    vote_matrix = vote_matrix.filter(active_statement_ids, axis="columns")
     # Filter out participants with less than 7 votes (keeping IDs we're forced to)
     # Ref: https://hyp.is/JbNMus5gEe-cQpfc6eVIlg/gwern.net/doc/sociology/2021-small.pdf
-    participant_ids_in = get_clusterable_participant_ids(vote_matrix, min_user_vote_threshold)
+    participant_ids_in = get_clusterable_participant_ids(
+        vote_matrix, min_user_vote_threshold
+    )
     # Add in some specific participant IDs for Polismath edge-cases.
     # See: https://github.com/compdemocracy/polis/pull/1893#issuecomment-2654666421
     participant_ids_in = list(set(participant_ids_in + keep_participant_ids))
-    vote_matrix = (vote_matrix
-        .filter(participant_ids_in, axis='rows')
+    vote_matrix = (
+        vote_matrix.filter(participant_ids_in, axis="rows")
         # .filter() and .drop() lost the index name, so bring it back.
         .rename_axis("participant_id")
     )
@@ -215,12 +226,13 @@ def filter_matrix(
 
     # TODO: What about statements with no votes? E.g., 53 in oprah. Filter out? zero?
     # Test this on a conversation where it will actually change statement count.
-    if unvoted_filter_type == 'drop':
-        vote_matrix = vote_matrix.drop(unvoted_statement_ids, axis='columns')
-    elif unvoted_filter_type == 'zero':
+    if unvoted_filter_type == "drop":
+        vote_matrix = vote_matrix.drop(unvoted_statement_ids, axis="columns")
+    elif unvoted_filter_type == "zero":
         vote_matrix[unvoted_statement_ids] = 0
 
     return vote_matrix
+
 
 def generate_virtual_vote_matrix(n_statements: int):
     """

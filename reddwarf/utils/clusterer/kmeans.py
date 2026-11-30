@@ -1,12 +1,13 @@
-from numpy.typing import ArrayLike, NDArray
-import pandas as pd
 import numpy as np
-from reddwarf.sklearn.model_selection import GridSearchNonCV
-from reddwarf.sklearn.cluster import InitStrategy, PolisKMeans
+import pandas as pd
+from numpy.typing import ArrayLike, NDArray
 from sklearn.metrics import silhouette_score
-from typing import List, Optional
+
+from reddwarf.sklearn.cluster import InitStrategy, PolisKMeans
+from reddwarf.sklearn.model_selection import GridSearchNonCV
 
 RangeLike = int | tuple[int, int] | list[int]
+
 
 def to_range(r: RangeLike) -> range:
     """
@@ -28,15 +29,16 @@ def to_range(r: RangeLike) -> range:
 
     return range(start, end + 1)  # inclusive
 
+
 # TODO: Start passing init_centers based on /math/pca2 endpoint data,
 # and see how often we get the same clusters.
 def run_kmeans(
-        dataframe: pd.DataFrame,
-        n_clusters: int = 2,
-        init: InitStrategy = "k-means++",
-        # TODO: Improve this type. 3d?
-        init_centers: Optional[List] = None,
-        random_state: Optional[int] = None,
+    dataframe: pd.DataFrame,
+    n_clusters: int = 2,
+    init: InitStrategy = "k-means++",
+    # TODO: Improve this type. 3d?
+    init_centers: list | None = None,
+    random_state: int | None = None,
 ) -> PolisKMeans:
     """
     Runs K-Means clustering on a 2D DataFrame of xy points, for a specific K,
@@ -65,8 +67,8 @@ def run_kmeans(
 
 
 def calculate_kmeans_silhouette_score(
-        X_to_cluster: NDArray,
-        labels: ArrayLike,
+    X_to_cluster: NDArray,
+    labels: ArrayLike,
 ) -> float | None:
     """
     Score a fitted k-means candidate using the same policy as best-k search.
@@ -86,11 +88,11 @@ def calculate_kmeans_silhouette_score(
 
 
 def find_best_kmeans(
-        X_to_cluster: NDArray,
-        k_bounds: RangeLike = [2, 5],
-        init: InitStrategy = "k-means++",
-        init_centers: Optional[List] = None,
-        random_state: Optional[int] = None,
+    X_to_cluster: NDArray,
+    k_bounds: RangeLike = [2, 5],
+    init: InitStrategy = "k-means++",
+    init_centers: list | None = None,
+    random_state: int | None = None,
 ) -> tuple[int, float, PolisKMeans | None]:
     """
     Use silhouette scores to find the best number of clusters k to assume to fit the data.
@@ -119,15 +121,15 @@ def find_best_kmeans(
         param_grid=param_grid,
         scoring=scoring_function,
         estimator=PolisKMeans(
-            init=init, # strategy
-            init_centers=init_centers, # guesses
+            init=init,  # strategy
+            init_centers=init_centers,  # guesses
             random_state=random_state,
         ),
     )
 
     search.fit(X_to_cluster)
 
-    best_k = search.best_params_['n_clusters']
+    best_k = search.best_params_["n_clusters"]
     best_silhouette_score = search.best_score_
     best_kmeans = search.best_estimator_
 

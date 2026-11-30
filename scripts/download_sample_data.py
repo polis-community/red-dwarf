@@ -1,5 +1,7 @@
 import sys
+
 from reddwarf.data_loader import Loader
+
 
 def main():
     if len(sys.argv) == 3:
@@ -10,6 +12,7 @@ def main():
         Loader(conversation_id=convo_id, output_dir=filepath)
     else:
         raise ValueError("Must pass a convo_id and directory_name as args.")
+
 
 if __name__ == "__main__":
     main()

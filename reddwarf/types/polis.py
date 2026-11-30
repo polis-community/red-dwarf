@@ -1,7 +1,6 @@
-from numpy import integer as npInt
-from typing import TypeAlias, Literal, Optional
-from typing_extensions import NotRequired, TypedDict
+from typing import Literal, TypeAlias
 
+from typing_extensions import NotRequired, TypedDict
 
 UnixTimestampMillisec: TypeAlias = int
 IncrementingId: TypeAlias = int

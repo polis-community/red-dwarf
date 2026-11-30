@@ -1,20 +1,20 @@
-import numpy as np
-from typing import Any, Literal, Tuple
+from typing import Any, Literal
 
+import numpy as np
 from numpy.typing import NDArray
+
 from reddwarf.types.polis import (
+    ParticipantId,
     PolisBaseClusters,
     PolisGroupCluster,
     PolisGroupClusterExpanded,
-    GroupId,
-    ParticipantId,
 )
-
 
 ## POLISMATH HELPERS
 #
 # These functions are generally used to transform data from the polismath object
 # that gets returned from the /api/v3/math/pca2 endpoint.
+
 
 def expand_group_clusters_with_participants(
     group_clusters: list[PolisGroupCluster],
@@ -55,6 +55,7 @@ def expand_group_clusters_with_participants(
 
     return group_clusters_with_participant_ids
 
+
 def generate_cluster_labels(
     group_clusters_with_pids: list[PolisGroupClusterExpanded],
 ) -> NDArray[np.integer]:
@@ -87,6 +88,7 @@ def generate_cluster_labels(
 
     return np.asarray(cluster_ids_in_order)
 
+
 def get_all_participant_ids(
     group_clusters_with_pids: list[PolisGroupClusterExpanded],
 ) -> list[ParticipantId]:
@@ -110,7 +112,10 @@ def get_all_participant_ids(
 
     return unique_participant_ids
 
-def extract_data_from_polismath(math_data: Any) -> Tuple[list[ParticipantId], NDArray[np.integer]]:
+
+def extract_data_from_polismath(
+    math_data: Any,
+) -> tuple[list[ParticipantId], NDArray[np.integer]]:
     """
     A helper to extract specific types of data from polismath data, to avoid having to recalculate it.
 
@@ -133,6 +138,7 @@ def extract_data_from_polismath(math_data: Any) -> Tuple[list[ParticipantId], ND
 
     return grouped_participant_ids, cluster_labels
 
+
 def create_bidirectional_id_maps(base_clusters):
     """
     Create bidirectional mappings between base_cluster_id and participant_ids.
@@ -145,16 +151,17 @@ def create_bidirectional_id_maps(base_clusters):
     """
     participant_to_base_cluster = {
         participant: base_cluster
-        for base_cluster, members in zip(base_clusters['id'], base_clusters['members'])
+        for base_cluster, members in zip(base_clusters["id"], base_clusters["members"])
         for participant in members
     }
 
     base_cluster_to_participants = {
         base_cluster: members
-        for base_cluster, members in zip(base_clusters['id'], base_clusters['members'])
+        for base_cluster, members in zip(base_clusters["id"], base_clusters["members"])
     }
 
     return participant_to_base_cluster, base_cluster_to_participants
+
 
 def get_corrected_centroid_guesses(
     polis_math_data: dict,
@@ -188,25 +195,32 @@ def get_corrected_centroid_guesses(
         centroids: A list of centroid [x,y] coord guesses
     """
     if source == "group-clusters":
-        extracted_centroids = [group["center"] for group in polis_math_data["group-clusters"]]
+        extracted_centroids = [
+            group["center"] for group in polis_math_data["group-clusters"]
+        ]
     elif source == "base-clusters":
         base = polis_math_data["base-clusters"]
         x_vals = base.get("x", [])
         y_vals = base.get("y", [])
 
         if len(x_vals) != len(y_vals):
-            raise ValueError("Mismatched lengths between 'x' and 'y' values in base-clusters")
+            raise ValueError(
+                "Mismatched lengths between 'x' and 'y' values in base-clusters"
+            )
 
         extracted_centroids = [[x, y] for x, y in zip(x_vals, y_vals)]
     else:
         # Defensive fallback in case `source` comes from dynamic or untyped input
-        raise ValueError(f"Unknown source '{source}'. Must be 'group-clusters' or 'base-clusters'.")
+        raise ValueError(
+            f"Unknown source '{source}'. Must be 'group-clusters' or 'base-clusters'."
+        )
 
     corrected_centroids = [
         [
             -xy[0] if flip_x else xy[0],
             -xy[1] if flip_y else xy[1],
-        ] for xy in extracted_centroids
+        ]
+        for xy in extracted_centroids
     ]
 
     return corrected_centroids

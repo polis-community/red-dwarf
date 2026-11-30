@@ -1,10 +1,11 @@
-from pandas._testing import assert_almost_equal
 import pytest
+from pandas._testing import assert_almost_equal
+
 from reddwarf.data_loader import Loader
-from tests.fixtures import polis_convo_data
 from reddwarf.utils.consensus import select_consensus_statements
 from reddwarf.utils.matrix import generate_raw_matrix
 from reddwarf.utils.statements import process_statements
+from tests.fixtures import polis_convo_data
 
 
 @pytest.mark.parametrize(

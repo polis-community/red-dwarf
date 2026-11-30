@@ -1,7 +1,8 @@
-import os
-import json
 import csv
+import json
+import os
 from datetime import datetime, timezone
+
 from dateutil import parser
 
 
@@ -10,7 +11,14 @@ class Exporter:
     Handles all JSON/CSV export formats for Polis-compatible data.
     """
 
-    def __init__(self, votes: list, comments: list, math_data: dict, conversation_data: dict, polis_instance_url: str):
+    def __init__(
+        self,
+        votes: list,
+        comments: list,
+        math_data: dict,
+        conversation_data: dict,
+        polis_instance_url: str,
+    ):
         self.votes = votes
         self.comments = comments
         self.math = math_data
@@ -107,9 +115,13 @@ class Exporter:
             writer = csv.writer(f)
             writer.writerow(["timestamp", "datetime", "comment-id", "voter-id", "vote"])
 
-            for v in sorted(self.votes, key=lambda x: (x["statement_id"], x["participant_id"])):
+            for v in sorted(
+                self.votes, key=lambda x: (x["statement_id"], x["participant_id"])
+            ):
                 ts, dt = self._format_polis_times(v["modified"])
-                writer.writerow([ts, dt, v["statement_id"], v["participant_id"], v["vote"]])
+                writer.writerow(
+                    [ts, dt, v["statement_id"], v["participant_id"], v["vote"]]
+                )
 
     # ---------------------------------------------------------
     # Comments CSV
@@ -134,19 +146,23 @@ class Exporter:
             writer = csv.writer(f)
             writer.writerow(headers)
 
-            for c in sorted(self.comments, key=lambda x: (x["statement_id"], x["participant_id"])):
+            for c in sorted(
+                self.comments, key=lambda x: (x["statement_id"], x["participant_id"])
+            ):
                 ts, dt = self._format_polis_times(c["created"])
                 body = c["txt"].replace('"', '""')
-                writer.writerow([
-                    ts,
-                    dt,
-                    c["statement_id"],
-                    c["participant_id"],
-                    c["agree_count"],
-                    c["disagree_count"],
-                    c["moderated"],
-                    f'"{body}"',
-                ])
+                writer.writerow(
+                    [
+                        ts,
+                        dt,
+                        c["statement_id"],
+                        c["participant_id"],
+                        c["agree_count"],
+                        c["disagree_count"],
+                        c["moderated"],
+                        f'"{body}"',
+                    ]
+                )
 
     # ---------------------------------------------------------
     # Comment Groups CSV
@@ -347,9 +363,7 @@ class Exporter:
 
         # Calculate summary statistics
         total_voters = (
-            len(set(vote["participant_id"] for vote in self.votes))
-            if self.votes
-            else 0
+            len(set(vote["participant_id"] for vote in self.votes)) if self.votes else 0
         )
         total_commenters = (
             len(set(comment["participant_id"] for comment in self.comments))
@@ -357,9 +371,7 @@ class Exporter:
             else 0
         )
         total_comments = len(self.comments) if self.comments else 0
-        total_groups = (
-            len(self.math.get("group-clusters", [])) if self.math else 0
-        )
+        total_groups = len(self.math.get("group-clusters", [])) if self.math else 0
 
         # Get conversation details
         topic = self.conversation.get("topic", "")

@@ -1,27 +1,27 @@
-from enum import Enum
-from typing import Generic, Optional, Literal, TypeVar
 from dataclasses import dataclass
+from enum import Enum
+from typing import Generic, Literal, TypeVar
+
 import numpy as np
 import pandas as pd
 from pandas import DataFrame
 from sklearn.decomposition import PCA
+
 from reddwarf.types.polis import PolisRepness
-from reddwarf.utils.clusterer.base import run_clusterer
+from reddwarf.utils.clusterer.base import ClustererModel, ClustererType, run_clusterer
 from reddwarf.utils.clusterer.kmeans import calculate_kmeans_silhouette_score
-from reddwarf.utils.consensus import select_consensus_statements, ConsensusResult
+from reddwarf.utils.consensus import ConsensusResult, select_consensus_statements
 from reddwarf.utils.matrix import (
     generate_raw_matrix,
-    simple_filter_matrix,
     get_clusterable_participant_ids,
+    simple_filter_matrix,
 )
-from reddwarf.utils.reducer.base import ReducerType, ReducerModel, run_reducer
-from reddwarf.utils.clusterer.base import ClustererType, ClustererModel
+from reddwarf.utils.reducer.base import ReducerModel, ReducerType, run_reducer
 from reddwarf.utils.stats import (
     calculate_comment_statistics_dataframes,
     populate_priority_calculations_into_statements_df,
     select_representative_statements,
 )
-
 
 T = TypeVar("T")
 
@@ -59,7 +59,7 @@ class PcaProjectionResult:
     statements_df: DataFrame
     participant_ids_to_cluster: list[int]
     participant_projections: dict
-    statement_projections: Optional[dict]
+    statement_projections: dict | None
 
 
 @dataclass(frozen=True)
@@ -110,7 +110,7 @@ class PolisClusteringResult:
     statements_df: DataFrame
     participants_df: DataFrame
     participant_projections: dict
-    statement_projections: Optional[dict]
+    statement_projections: dict | None
     group_aware_consensus: dict
     consensus: ConsensusResult
     repness: PolisRepness
@@ -120,7 +120,8 @@ TypedPolisClusteringResult = (
     AnalysisSuccess[PolisClusteringResult] | AnalysisInsufficientData
 )
 TypedPolisKMeansCandidatesResult = (
-    AnalysisSuccess[KMeansCandidatesResult[PolisClusteringResult]] | AnalysisInsufficientData
+    AnalysisSuccess[KMeansCandidatesResult[PolisClusteringResult]]
+    | AnalysisInsufficientData
 )
 TypedPolisPipelineResult = TypedPolisClusteringResult | TypedPolisKMeansCandidatesResult
 CandidateGroupCounts = Literal["all"] | list[int] | None
@@ -132,7 +133,7 @@ def get_insufficient_data_reason(
     mod_out_statement_ids: list[int] | None = None,
     min_user_vote_threshold: int = 7,
     keep_participant_ids: list[int] | None = None,
-    force_group_count: Optional[int] = None,
+    force_group_count: int | None = None,
 ) -> InsufficientDataReason | None:
     """Return a typed insufficient-data reason, or None when compute can proceed."""
     if len(votes) == 0:
@@ -159,10 +160,15 @@ def get_insufficient_data_reason(
 
     if len(participant_ids_to_cluster) < 2:
         return InsufficientDataReason.NOT_ENOUGH_CLUSTERABLE_PARTICIPANTS
-    if force_group_count is not None and len(participant_ids_to_cluster) < force_group_count:
+    if (
+        force_group_count is not None
+        and len(participant_ids_to_cluster) < force_group_count
+    ):
         return InsufficientDataReason.NOT_ENOUGH_SAMPLES_FOR_GROUP_COUNT
 
-    clusterable_matrix = filtered_vote_matrix.loc[participant_ids_to_cluster, :].fillna(0)
+    clusterable_matrix = filtered_vote_matrix.loc[participant_ids_to_cluster, :].fillna(
+        0
+    )
     unique_point_count = len(np.unique(clusterable_matrix.values, axis=0))
     if unique_point_count < 2:
         return InsufficientDataReason.NOT_ENOUGH_UNIQUE_POINTS
@@ -180,7 +186,7 @@ def prepare_pca_projection(
     meta_statement_ids: list[int] | None = None,
     min_user_vote_threshold: int = 7,
     keep_participant_ids: list[int] | None = None,
-    random_state: Optional[int] = None,
+    random_state: int | None = None,
 ) -> PcaProjectionResult:
     """Build the vote matrix, filtering, and PCA projection once for reuse across k candidates."""
     reducer_kwargs = reducer_kwargs or {}
@@ -215,7 +221,9 @@ def prepare_pca_projection(
         participant_ids_to_cluster = sorted(
             list(set(participant_ids_to_cluster + keep_participant_ids_existing))
         )
-    participants_df["to_cluster"] = participants_df.index.isin(participant_ids_to_cluster)
+    participants_df["to_cluster"] = participants_df.index.isin(
+        participant_ids_to_cluster
+    )
 
     statements_df = pd.DataFrame(
         X_statements,
@@ -280,7 +288,9 @@ def _build_clustering_result_from_projection(
     participants_df["cluster_id"] = label_series
 
     grouped_stats_df, gac_df = calculate_comment_statistics_dataframes(
-        vote_matrix=projection.raw_vote_matrix.loc[projection.participant_ids_to_cluster, :],
+        vote_matrix=projection.raw_vote_matrix.loc[
+            projection.participant_ids_to_cluster, :
+        ],
         cluster_labels=cluster_labels,
         consensus_mode=consensus_mode,
     )
@@ -332,7 +342,9 @@ def _get_kmeans_candidate_group_counts(
     if not group_counts:
         raise ValueError("at least one k-means group count is required")
     if len(group_counts) < 2:
-        raise ValueError("use force_group_count for a single forced k-means group count")
+        raise ValueError(
+            "use force_group_count for a single forced k-means group count"
+        )
     if any(not isinstance(group_count, int) for group_count in group_counts):
         raise ValueError("k-means group counts must be integers")
     if any(group_count < 2 for group_count in group_counts):
@@ -348,8 +360,8 @@ def run_kmeans_on_pca_projection(
     *,
     projection: PcaProjectionResult,
     force_group_count: int,
-    init_centers: Optional[list[list[float]]] = None,
-    random_state: Optional[int] = None,
+    init_centers: list[list[float]] | None = None,
+    random_state: int | None = None,
     mod_out_statement_ids: list[int] | None = None,
     pick_max: int = 5,
     confidence: float = 0.9,
@@ -403,8 +415,8 @@ def _run_kmeans_on_pca_projection(
     *,
     projection: PcaProjectionResult,
     force_group_count: int,
-    init_centers: Optional[list[list[float]]] = None,
-    random_state: Optional[int] = None,
+    init_centers: list[list[float]] | None = None,
+    random_state: int | None = None,
     mod_out_statement_ids: list[int] | None = None,
     pick_max: int = 5,
     confidence: float = 0.9,
@@ -436,8 +448,8 @@ def run_kmeans_candidates_on_pca_projection(
     projection: PcaProjectionResult,
     max_group_count: int = 5,
     candidate_group_counts: Literal["all"] | list[int] = "all",
-    init_centers: Optional[list[list[float]]] = None,
-    random_state: Optional[int] = None,
+    init_centers: list[list[float]] | None = None,
+    random_state: int | None = None,
     mod_out_statement_ids: list[int] | None = None,
     pick_max: int = 5,
     confidence: float = 0.9,
@@ -531,10 +543,10 @@ def run_pipeline(
     meta_statement_ids: list[int] = [],
     min_user_vote_threshold: int = 7,
     keep_participant_ids: list[int] = [],
-    init_centers: Optional[list[list[float]]] = None,
+    init_centers: list[list[float]] | None = None,
     max_group_count: int = 5,
-    force_group_count: Optional[int] = None,
-    random_state: Optional[int] = None,
+    force_group_count: int | None = None,
+    random_state: int | None = None,
     pick_max: int = 5,
     confidence: float = 0.9,
     consensus_mode: Literal["standard", "legacy"] = "standard",
@@ -572,14 +584,18 @@ def run_pipeline(
         PolisClusteringResult or KMeansCandidatesResult when candidate_group_counts is set.
     """
     if force_group_count is not None and candidate_group_counts is not None:
-        raise ValueError("force_group_count and candidate_group_counts cannot both be set")
+        raise ValueError(
+            "force_group_count and candidate_group_counts cannot both be set"
+        )
 
     reason = get_insufficient_data_reason(
         votes=votes,
         mod_out_statement_ids=mod_out_statement_ids,
         min_user_vote_threshold=min_user_vote_threshold,
         keep_participant_ids=keep_participant_ids,
-        force_group_count=None if candidate_group_counts is not None else force_group_count,
+        force_group_count=None
+        if candidate_group_counts is not None
+        else force_group_count,
     )
     if reason is not None:
         return AnalysisInsufficientData(
@@ -591,7 +607,9 @@ def run_pipeline(
         if reducer != "pca":
             raise ValueError("candidate_group_counts only supports the pca reducer")
         if clusterer != "kmeans":
-            raise ValueError("candidate_group_counts only supports the kmeans clusterer")
+            raise ValueError(
+                "candidate_group_counts only supports the kmeans clusterer"
+            )
         candidate_group_counts = _get_kmeans_candidate_group_counts(
             max_group_count=max_group_count,
             candidate_group_counts=candidate_group_counts,
@@ -650,10 +668,10 @@ def _run_single_pipeline(
     meta_statement_ids: list[int] = [],
     min_user_vote_threshold: int = 7,
     keep_participant_ids: list[int] = [],
-    init_centers: Optional[list[list[float]]] = None,
+    init_centers: list[list[float]] | None = None,
     max_group_count: int = 5,
-    force_group_count: Optional[int] = None,
-    random_state: Optional[int] = None,
+    force_group_count: int | None = None,
+    random_state: int | None = None,
     pick_max: int = 5,
     confidence: float = 0.9,
     consensus_mode: Literal["standard", "legacy"] = "standard",
@@ -672,7 +690,9 @@ def _run_single_pipeline(
         random_state=random_state,
         **reducer_kwargs,
     )
-    participants_df = pd.DataFrame(X_participants, columns=pd.Index(["x", "y"]), index=filtered_vote_matrix.index)
+    participants_df = pd.DataFrame(
+        X_participants, columns=pd.Index(["x", "y"]), index=filtered_vote_matrix.index
+    )
 
     participant_ids_to_cluster = get_clusterable_participant_ids(
         raw_vote_matrix, vote_threshold=min_user_vote_threshold
@@ -680,7 +700,9 @@ def _run_single_pipeline(
     if keep_participant_ids:
         # Ensure we're not trying to keep any participant IDs that don't exist in matrix.
         # TODO: Does this break any assumptions?
-        keep_participant_ids_existing = participants_df.index.intersection(keep_participant_ids).to_list()
+        keep_participant_ids_existing = participants_df.index.intersection(
+            keep_participant_ids
+        ).to_list()
         participant_ids_to_cluster = sorted(
             list(set(participant_ids_to_cluster + keep_participant_ids_existing))
         )
@@ -734,7 +756,9 @@ def _run_single_pipeline(
         except IndexError:
             return default
 
-    statements_df = pd.DataFrame(X_statements, columns=pd.Index(["x", "y"]), index=filtered_vote_matrix.columns)
+    statements_df = pd.DataFrame(
+        X_statements, columns=pd.Index(["x", "y"]), index=filtered_vote_matrix.columns
+    )
     statements_df["to_zero"] = statements_df.index.isin(mod_out_statement_ids)
     statements_df["is_meta"] = statements_df.index.isin(meta_statement_ids)
     if isinstance(reducer_model, PCA):
@@ -783,7 +807,6 @@ def _run_single_pipeline(
         group_aware_consensus=group_aware_consensus,
         consensus=consensus,
         repness=repness,
-
         # Raw & Intermediary values
         raw_vote_matrix=raw_vote_matrix,
         filtered_vote_matrix=filtered_vote_matrix,

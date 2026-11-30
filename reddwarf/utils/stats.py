@@ -1,15 +1,17 @@
-import pandas as pd
-import numpy as np
-from numpy.typing import ArrayLike, NDArray
-from typing import Tuple, Optional, Literal
 from types import SimpleNamespace
+from typing import Literal
+
+import numpy as np
+import pandas as pd
+from numpy.typing import ArrayLike, NDArray
 from scipy.stats import norm
-from reddwarf.utils.matrix import VoteMatrix
+
+from reddwarf.types.agora import RankedRepnessStatement
 from reddwarf.types.polis import (
     PolisRepness,
     PolisRepnessStatement,
 )
-from reddwarf.types.agora import RankedRepnessStatement
+from reddwarf.utils.matrix import VoteMatrix
 from reddwarf.utils.reducer.pca import calculate_extremity
 
 
@@ -242,8 +244,8 @@ def beats_best_of_agrees(
         if best_row["ra"] > 1.0:
             # If we have a current_best by representativeness estimate, use the more robust measurement
             # Preserve upstream's product, including positive scores from two negatives.
-            repness_metric_agr = (
-                lambda row: row["ra"] * row["rat"] * row["pa"] * row["pat"]
+            repness_metric_agr = lambda row: (
+                row["ra"] * row["rat"] * row["pa"] * row["pat"]
             )
             return repness_metric_agr(this_row) > repness_metric_agr(best_row)
         else:
@@ -264,7 +266,7 @@ votes = SimpleNamespace(A=0, D=1)
 
 def count_votes(
     values: ArrayLike,
-    vote_value: Optional[int] = None,
+    vote_value: int | None = None,
 ) -> np.int64 | NDArray[np.int64]:
     values = np.asarray(values)
     if vote_value:
@@ -294,10 +296,10 @@ def probability(count, total, pseudo_count: ArrayLike = 1):
 
 def calculate_comment_statistics(
     vote_matrix: VoteMatrix,
-    cluster_labels: Optional[list[int] | NDArray[np.integer]] = None,
+    cluster_labels: list[int] | NDArray[np.integer] | None = None,
     pseudo_count: int = 1,
     consensus_mode: Literal["standard", "legacy"] = "standard",
-) -> Tuple[
+) -> tuple[
     np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray
 ]:
     """
@@ -426,8 +428,12 @@ def calculate_comment_statistics(
         P_agree_c = np.empty([group_count, len(statement_ids)])
         P_disagree_c = np.empty([group_count, len(statement_ids)])
         for gid in range(group_count):
-            P_agree_c[gid, :] = probability(N_v_g_c[votes.A, gid, :], N_g_c[gid, :], 0.5)
-            P_disagree_c[gid, :] = probability(N_v_g_c[votes.D, gid, :], N_g_c[gid, :], 0.5)
+            P_agree_c[gid, :] = probability(
+                N_v_g_c[votes.A, gid, :], N_g_c[gid, :], 0.5
+            )
+            P_disagree_c[gid, :] = probability(
+                N_v_g_c[votes.D, gid, :], N_g_c[gid, :], 0.5
+            )
         agree_scores = P_agree_c * (1 - P_disagree_c)
         disagree_scores = P_disagree_c * (1 - P_agree_c)
         C_v_c[votes.A, :] = agree_scores.prod(axis=0) ** (1.0 / n_groups)
@@ -510,10 +516,10 @@ def format_comment_stats(statement: pd.Series) -> PolisRepnessStatement:
 
 def calculate_comment_statistics_dataframes(
     vote_matrix: VoteMatrix,
-    cluster_labels: Optional[list[int] | NDArray[np.integer]] = None,
+    cluster_labels: list[int] | NDArray[np.integer] | None = None,
     pseudo_count: int = 1,
     consensus_mode: Literal["standard", "legacy"] = "standard",
-) -> Tuple[pd.DataFrame, pd.DataFrame]:
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     Calculates comparative statement statistics across all votes and groups, generating dataframes.
 
@@ -586,7 +592,7 @@ def calculate_comment_statistics_dataframes(
         {
             "group-aware-consensus": C_v_c[votes.A, :],
             "group-aware-consensus-agree": C_v_c[votes.A, :],
-            "group-aware-consensus-disagree": C_v_c[votes.D, :]
+            "group-aware-consensus-disagree": C_v_c[votes.D, :],
         },
         index=vote_matrix.columns,
     )

@@ -3,15 +3,14 @@ import pandas as pd
 import pytest
 from numpy.testing import assert_array_equal
 
+from reddwarf.implementations.agora import compute_effective_agreement_gac
+from reddwarf.utils.consensus import rank_consensus_statements
 from reddwarf.utils.stats import (
     benjamini_hochberg,
     calculate_comment_statistics_dataframes,
     rank_representative_statements,
     z_to_pvalue,
 )
-from reddwarf.utils.consensus import rank_consensus_statements
-from reddwarf.implementations.agora import compute_effective_agreement_gac
-
 
 # --- z_to_pvalue ---
 
@@ -96,43 +95,109 @@ def _make_grouped_stats_df():
     # 2 groups, 3 statements
     data = []
     # Group 0: statement 0 strongly agree-rep, statement 1 weakly, statement 2 disagree-rep
-    data.append({
-        "group_id": 0, "statement_id": 0,
-        "na": 8, "nd": 1, "ns": 10,
-        "pa": 0.75, "pd": 0.15, "pat": 3.0, "pdt": -1.5,
-        "ra": 1.8, "rd": 0.3, "rat": 4.0, "rdt": -2.0,
-    })
-    data.append({
-        "group_id": 0, "statement_id": 1,
-        "na": 5, "nd": 3, "ns": 10,
-        "pa": 0.55, "pd": 0.35, "pat": 0.5, "pdt": -0.2,
-        "ra": 1.1, "rd": 0.9, "rat": 0.3, "rdt": -0.1,
-    })
-    data.append({
-        "group_id": 0, "statement_id": 2,
-        "na": 1, "nd": 8, "ns": 10,
-        "pa": 0.15, "pd": 0.75, "pat": -1.5, "pdt": 3.0,
-        "ra": 0.3, "rd": 1.8, "rat": -2.0, "rdt": 4.0,
-    })
+    data.append(
+        {
+            "group_id": 0,
+            "statement_id": 0,
+            "na": 8,
+            "nd": 1,
+            "ns": 10,
+            "pa": 0.75,
+            "pd": 0.15,
+            "pat": 3.0,
+            "pdt": -1.5,
+            "ra": 1.8,
+            "rd": 0.3,
+            "rat": 4.0,
+            "rdt": -2.0,
+        }
+    )
+    data.append(
+        {
+            "group_id": 0,
+            "statement_id": 1,
+            "na": 5,
+            "nd": 3,
+            "ns": 10,
+            "pa": 0.55,
+            "pd": 0.35,
+            "pat": 0.5,
+            "pdt": -0.2,
+            "ra": 1.1,
+            "rd": 0.9,
+            "rat": 0.3,
+            "rdt": -0.1,
+        }
+    )
+    data.append(
+        {
+            "group_id": 0,
+            "statement_id": 2,
+            "na": 1,
+            "nd": 8,
+            "ns": 10,
+            "pa": 0.15,
+            "pd": 0.75,
+            "pat": -1.5,
+            "pdt": 3.0,
+            "ra": 0.3,
+            "rd": 1.8,
+            "rat": -2.0,
+            "rdt": 4.0,
+        }
+    )
     # Group 1: similar but different
-    data.append({
-        "group_id": 1, "statement_id": 0,
-        "na": 3, "nd": 6, "ns": 10,
-        "pa": 0.35, "pd": 0.65, "pat": -0.5, "pdt": 1.5,
-        "ra": 0.7, "rd": 1.3, "rat": -1.0, "rdt": 2.0,
-    })
-    data.append({
-        "group_id": 1, "statement_id": 1,
-        "na": 6, "nd": 2, "ns": 10,
-        "pa": 0.65, "pd": 0.25, "pat": 1.5, "pdt": -0.5,
-        "ra": 1.3, "rd": 0.7, "rat": 2.0, "rdt": -1.0,
-    })
-    data.append({
-        "group_id": 1, "statement_id": 2,
-        "na": 4, "nd": 4, "ns": 10,
-        "pa": 0.45, "pd": 0.45, "pat": 0.0, "pdt": 0.0,
-        "ra": 1.0, "rd": 1.0, "rat": 0.0, "rdt": 0.0,
-    })
+    data.append(
+        {
+            "group_id": 1,
+            "statement_id": 0,
+            "na": 3,
+            "nd": 6,
+            "ns": 10,
+            "pa": 0.35,
+            "pd": 0.65,
+            "pat": -0.5,
+            "pdt": 1.5,
+            "ra": 0.7,
+            "rd": 1.3,
+            "rat": -1.0,
+            "rdt": 2.0,
+        }
+    )
+    data.append(
+        {
+            "group_id": 1,
+            "statement_id": 1,
+            "na": 6,
+            "nd": 2,
+            "ns": 10,
+            "pa": 0.65,
+            "pd": 0.25,
+            "pat": 1.5,
+            "pdt": -0.5,
+            "ra": 1.3,
+            "rd": 0.7,
+            "rat": 2.0,
+            "rdt": -1.0,
+        }
+    )
+    data.append(
+        {
+            "group_id": 1,
+            "statement_id": 2,
+            "na": 4,
+            "nd": 4,
+            "ns": 10,
+            "pa": 0.45,
+            "pd": 0.45,
+            "pat": 0.0,
+            "pdt": 0.0,
+            "ra": 1.0,
+            "rd": 1.0,
+            "rat": 0.0,
+            "rdt": 0.0,
+        }
+    )
 
     df = pd.DataFrame(data).set_index(["group_id", "statement_id"])
     return df
@@ -197,21 +262,39 @@ def test_rank_representative_statements_zero_vote_filter():
     # Add a zero-vote statement (na=0, nd=0) to each group
     zero_vote_data = [
         {
-            "group_id": 0, "statement_id": 99,
-            "na": 0, "nd": 0, "ns": 10,
-            "pa": 0.50, "pd": 0.50, "pat": 0.0, "pdt": 0.0,
-            "ra": 1.0, "rd": 1.0, "rat": 0.0, "rdt": 0.0,
+            "group_id": 0,
+            "statement_id": 99,
+            "na": 0,
+            "nd": 0,
+            "ns": 10,
+            "pa": 0.50,
+            "pd": 0.50,
+            "pat": 0.0,
+            "pdt": 0.0,
+            "ra": 1.0,
+            "rd": 1.0,
+            "rat": 0.0,
+            "rdt": 0.0,
         },
         {
-            "group_id": 1, "statement_id": 99,
-            "na": 0, "nd": 0, "ns": 10,
-            "pa": 0.50, "pd": 0.50, "pat": 0.0, "pdt": 0.0,
-            "ra": 1.0, "rd": 1.0, "rat": 0.0, "rdt": 0.0,
+            "group_id": 1,
+            "statement_id": 99,
+            "na": 0,
+            "nd": 0,
+            "ns": 10,
+            "pa": 0.50,
+            "pd": 0.50,
+            "pat": 0.0,
+            "pdt": 0.0,
+            "ra": 1.0,
+            "rd": 1.0,
+            "rat": 0.0,
+            "rdt": 0.0,
         },
     ]
-    df_with_zero = pd.concat([
-        df, pd.DataFrame(zero_vote_data).set_index(["group_id", "statement_id"])
-    ])
+    df_with_zero = pd.concat(
+        [df, pd.DataFrame(zero_vote_data).set_index(["group_id", "statement_id"])]
+    )
 
     result_with = rank_representative_statements(df_with_zero)
     result_without = rank_representative_statements(df)
@@ -223,7 +306,11 @@ def test_rank_representative_statements_zero_vote_filter():
         assert zero_stmt.adjusted_p_value == 1.0
 
         # Selection of other statements should be identical (zero-vote doesn't inflate m)
-        sel_with = {s.statement_id for s in result_with[gid] if s.selected and s.statement_id != 99}
+        sel_with = {
+            s.statement_id
+            for s in result_with[gid]
+            if s.selected and s.statement_id != 99
+        }
         sel_without = {s.statement_id for s in result_without[gid] if s.selected}
         assert sel_with == sel_without
 
@@ -236,10 +323,10 @@ def _make_consensus_vote_matrix():
     # 10 voters, 4 statements
     return pd.DataFrame(
         {
-            0: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],      # strong agree
+            0: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],  # strong agree
             1: [-1, -1, -1, -1, -1, -1, -1, -1, 1, 1],  # strong disagree
-            2: [1, 1, 1, -1, -1, -1, 0, 0, 0, 0],    # mixed
-            3: [1, 1, 1, 1, 1, 1, -1, -1, -1, -1],   # moderate agree
+            2: [1, 1, 1, -1, -1, -1, 0, 0, 0, 0],  # mixed
+            3: [1, 1, 1, 1, 1, 1, -1, -1, -1, -1],  # moderate agree
         },
         index=list(range(10)),
     )
@@ -294,10 +381,12 @@ def test_effective_agreement_penalizes_divided_groups():
     )
 
     grouped_divided, _ = calculate_comment_statistics_dataframes(
-        vote_matrix=vote_matrix_divided, cluster_labels=cluster_labels,
+        vote_matrix=vote_matrix_divided,
+        cluster_labels=cluster_labels,
     )
     grouped_unanimous, _ = calculate_comment_statistics_dataframes(
-        vote_matrix=vote_matrix_unanimous, cluster_labels=cluster_labels,
+        vote_matrix=vote_matrix_unanimous,
+        cluster_labels=cluster_labels,
     )
 
     gac_divided = compute_effective_agreement_gac(grouped_divided, [0], n_groups=2)
@@ -324,7 +413,8 @@ def test_effective_agreement_gac_bounded():
     cluster_labels = [0, 0, 0, 1, 1, 1]
 
     grouped_stats_df, _ = calculate_comment_statistics_dataframes(
-        vote_matrix=vote_matrix, cluster_labels=cluster_labels,
+        vote_matrix=vote_matrix,
+        cluster_labels=cluster_labels,
     )
     n_groups = 2
     statement_ids = vote_matrix.columns.tolist()

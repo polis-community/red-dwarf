@@ -25,6 +25,9 @@ def test_agora_run_pipeline_can_return_all_kmeans_candidates(polis_convo_data):
 
     assert result.outcome == AnalysisOutcome.SUCCESS
     candidates_result = result.result
-    assert [candidate.group_count for candidate in candidates_result.candidates] == [2, 3]
+    assert [candidate.group_count for candidate in candidates_result.candidates] == [
+        2,
+        3,
+    ]
     assert candidates_result.candidates[0].outcome == AnalysisOutcome.SUCCESS
     assert candidates_result.candidates[0].result.ranked_repness

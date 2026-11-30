@@ -1,12 +1,15 @@
-from typing import Any
-import pytest
 import json
 import re
 from dataclasses import dataclass
+from typing import Any
+
+import pytest
+
 from tests import helpers
 
 REPORT_ID_RE = r"^r[a-z0-9]{20}$"
 CONVO_ID_RE = r"^\d[a-z0-9]{4,9}$"
+
 
 @dataclass
 class PolisFixtureResult:
@@ -14,6 +17,7 @@ class PolisFixtureResult:
     data_dir: str
     filename: str
     keep_participant_ids: list[int] | list[str]
+
 
 @pytest.fixture
 def polis_convo_data(request):
@@ -44,7 +48,7 @@ def polis_convo_data(request):
         # 10 -> 2 vote @ statements #21 (participant #1's) & #29 (their own, moderated in).
         # 11 -> 1 vote @ statement #29 (participant #10's)
         # 14 -> 1 vote @ statement #27 (participant #6's)
-        keep_participant_ids = [ 5, 10, 11, 14 ]
+        keep_participant_ids = [5, 10, 11, 14]
     elif request.param == "small-no-meta-bad":
         # BUG: DATA INTEGRITY ISSUES.
         # Missing votes via API and so doesn't match user_vote_count
@@ -72,12 +76,12 @@ def polis_convo_data(request):
         # 160 ptpts, 3 groups, 0/118 meta, strict=no
         path = "tests/fixtures/150ptpt-3gp-no-strict-no-meta"
     elif request.param == "6da26haxpe":
-        keep_participant_ids = [ 4, 5, 6, 10 ]
+        keep_participant_ids = [4, 5, 6, 10]
         # sign_flip_keys = ["pca.center", "pca.comment-projection[0]", "base-clusters.x", "group-clusters[*].center[0]", "pca.comps[1]"]
 
     if path:
         filename = "math-pca2.json"
-        with open(f"{path}/{filename}", 'r') as f:
+        with open(f"{path}/{filename}") as f:
             data = json.load(f)
 
         yield PolisFixtureResult(
@@ -90,8 +94,9 @@ def polis_convo_data(request):
 
     # If no match of specific local fixture, see if this looks like remote Polis data.
     if re.match(REPORT_ID_RE, request.param) or re.match(CONVO_ID_RE, request.param):
-        from reddwarf.data_loader import Loader
         import tempfile
+
+        from reddwarf.data_loader import Loader
 
         with tempfile.TemporaryDirectory() as tmpdirname:
             # Download remote data based on Polis report or conversation ID.
@@ -109,11 +114,14 @@ def polis_convo_data(request):
 
     raise ValueError("No fixture matching local or remote fixture data found")
 
+
 @pytest.fixture(params=[True, False], ids=["with_id_strings", "without_id_strings"])
 def convert_ids(request):
     """Optionally converts IDs to strings using helpers.convert_ids_to_strings."""
+
     def _apply(votes):
         if request.param:
             return helpers.convert_ids_to_strings(votes)
         return votes
+
     return _apply

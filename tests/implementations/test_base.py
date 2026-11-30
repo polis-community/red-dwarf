@@ -1,6 +1,8 @@
-import pytest
 import numpy as np
+import pytest
 from pandas.testing import assert_frame_equal
+
+from reddwarf.data_loader import Loader
 from reddwarf.implementations.base import (
     AnalysisOutcome,
     InsufficientDataReason,
@@ -9,25 +11,24 @@ from reddwarf.implementations.base import (
     run_kmeans_on_pca_projection,
     run_pipeline,
 )
-from reddwarf.data_loader import Loader
 from reddwarf.utils.statements import process_statements
-from tests.fixtures import polis_convo_data, convert_ids
 from tests import helpers
-
+from tests.fixtures import convert_ids, polis_convo_data
 
 ## Determinism via random_seed for run_pipeline()
 
 
 @pytest.mark.parametrize("reducer", ["pca", "pacmap", "localmap"])
 @pytest.mark.parametrize("polis_convo_data", ["small-no-meta"], indirect=True)
-def test_run_pipeline_deterministic_with_random_state(reducer, polis_convo_data, convert_ids):
+def test_run_pipeline_deterministic_with_random_state(
+    reducer, polis_convo_data, convert_ids
+):
     """Test that setting random_state results in the same participant_projections twice in a row."""
     fixture = polis_convo_data
 
     # Load test data
     loader = Loader(filepaths=[f"{fixture.data_dir}/votes.json"])
-    votes =  convert_ids(loader.votes_data)
-
+    votes = convert_ids(loader.votes_data)
 
     random_state = 42
 
@@ -59,7 +60,9 @@ def test_run_pipeline_deterministic_with_random_state(reducer, polis_convo_data,
 
 @pytest.mark.parametrize("reducer", ["pacmap", "localmap"])
 @pytest.mark.parametrize("polis_convo_data", ["small-no-meta"], indirect=True)
-def test_run_pipeline_not_deterministic_without_random_state(reducer, polis_convo_data, convert_ids):
+def test_run_pipeline_not_deterministic_without_random_state(
+    reducer, polis_convo_data, convert_ids
+):
     """Test that not setting random_state results in different participant_projections across runs."""
     fixture = polis_convo_data
 
@@ -251,7 +254,10 @@ def test_run_pipeline_can_return_all_kmeans_candidates(polis_convo_data):
     assert result.outcome == AnalysisOutcome.SUCCESS
     candidates_result = result.result
 
-    assert [candidate.group_count for candidate in candidates_result.candidates] == [2, 3]
+    assert [candidate.group_count for candidate in candidates_result.candidates] == [
+        2,
+        3,
+    ]
     assert candidates_result.candidates[0].outcome == AnalysisOutcome.SUCCESS
     assert candidates_result.candidates[0].result.clusterer is not None
 
@@ -268,7 +274,11 @@ def test_run_pipeline_can_return_all_supported_kmeans_candidates(polis_convo_dat
     )
     assert result.outcome == AnalysisOutcome.SUCCESS
 
-    assert [candidate.group_count for candidate in result.result.candidates] == [2, 3, 4]
+    assert [candidate.group_count for candidate in result.result.candidates] == [
+        2,
+        3,
+        4,
+    ]
 
 
 def test_run_pipeline_rejects_ambiguous_candidate_group_count_list():

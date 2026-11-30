@@ -1,15 +1,16 @@
-from numpy.typing import NDArray
-import numpy as np
-from reddwarf.exceptions import try_import
-from reddwarf.utils.matrix import generate_virtual_vote_matrix
-from reddwarf.sklearn.transformers import SparsityAwareCapturer, SparsityAwareScaler
-from reddwarf.sklearn.pipeline import PatchedPipeline
-from typing import Literal, Optional, Tuple, Union, TYPE_CHECKING, TypeAlias
+from typing import TYPE_CHECKING, Literal, TypeAlias, Union
 
+import numpy as np
+from numpy.typing import NDArray
 from sklearn.impute import SimpleImputer
 
+from reddwarf.exceptions import try_import
+from reddwarf.sklearn.pipeline import PatchedPipeline
+from reddwarf.sklearn.transformers import SparsityAwareCapturer, SparsityAwareScaler
+from reddwarf.utils.matrix import generate_virtual_vote_matrix
+
 if TYPE_CHECKING:
-    from pacmap import PaCMAP, LocalMAP
+    from pacmap import LocalMAP, PaCMAP
     from sklearn.decomposition import PCA
 
 ReducerType: TypeAlias = Literal["pca", "pacmap", "localmap"]
@@ -19,7 +20,7 @@ ReducerModel: TypeAlias = Union["PCA", "PaCMAP", "LocalMAP"]
 def get_reducer(
     reducer: ReducerType = "pca",
     n_components: int = 2,
-    random_state: Optional[int] = None,
+    random_state: int | None = None,
     **reducer_kwargs,
 ) -> ReducerModel:
     # Setting n_neighbors to None defaults to 10 below 10,000 samples, and
@@ -55,7 +56,7 @@ def run_reducer(
     reducer: ReducerType = "pca",
     n_components: int = 2,
     **reducer_kwargs,
-) -> Tuple[NDArray, Optional[NDArray], ReducerModel]:
+) -> tuple[NDArray, NDArray | None, ReducerModel]:
     """
     Process a prepared vote matrix to be imputed and return participant and (optionally) statement data,
     projected into reduced n-dimensional space.
@@ -78,7 +79,12 @@ def run_reducer(
                 [
                     ("capture", SparsityAwareCapturer()),
                     ("impute", SimpleImputer(missing_values=np.nan, strategy="mean")),
-                    ("reduce", get_reducer(reducer, n_components=n_components, **reducer_kwargs)),
+                    (
+                        "reduce",
+                        get_reducer(
+                            reducer, n_components=n_components, **reducer_kwargs
+                        ),
+                    ),
                     ("scale", SparsityAwareScaler(capture_step="capture")),
                 ]
             )
@@ -86,7 +92,12 @@ def run_reducer(
             pipeline = PatchedPipeline(
                 [
                     ("impute", SimpleImputer(missing_values=np.nan, strategy="mean")),
-                    ("reduce", get_reducer(reducer, n_components=n_components, **reducer_kwargs)),
+                    (
+                        "reduce",
+                        get_reducer(
+                            reducer, n_components=n_components, **reducer_kwargs
+                        ),
+                    ),
                 ]
             )
 

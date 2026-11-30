@@ -1,13 +1,15 @@
+import json
+import os
 from datetime import timedelta
 from enum import Enum
-import os
+from typing import Any, Literal
+
+import numpy as np
 from requests_ratelimiter import SQLiteBucket
 from sklearn.impute import SimpleImputer
+
 from reddwarf.helpers import CachedLimiterSession
 from reddwarf.types.polis import PolisRepness
-from typing import Any, Union, Literal
-import numpy as np
-import json
 
 
 def get_grouped_statement_ids(
@@ -77,7 +79,7 @@ def groupsort_pids_by_cluster(df):
     return [list(map(int, group)) for group in sorted_groups]
 
 
-NestedValue = Union[int, float, list["NestedValue"], dict[str, "NestedValue"]]
+NestedValue = int | float | list["NestedValue"] | dict[str, "NestedValue"]
 NestedDict = dict[str, NestedValue]
 
 
@@ -115,8 +117,8 @@ def flip_signs_by_key(nested_dict: NestedDict, keys: list[str] = []) -> Any:
             return -value
         return value
 
-    def parse_path_segment(segment: str) -> list[Union[str, int, Literal["*"]]]:
-        parts: list[Union[str, int, Literal["*"]]] = []
+    def parse_path_segment(segment: str) -> list[str | int | Literal["*"]]:
+        parts: list[str | int | Literal["*"]] = []
         for match in re.finditer(r"([^\[\]]+)|\[(\d+|\*)\]", segment):
             key, idx = match.groups()
             if key:
@@ -129,15 +131,15 @@ def flip_signs_by_key(nested_dict: NestedDict, keys: list[str] = []) -> Any:
 
     def resolve_targets(
         root: NestedValue, path: str
-    ) -> list[tuple[Union[dict, list], Union[str, int]]]:
+    ) -> list[tuple[dict | list, str | int]]:
         segments = path.split(".")
-        parts: list[Union[str, int, Literal["*"]]] = []
+        parts: list[str | int | Literal["*"]] = []
         for seg in segments:
             parts.extend(parse_path_segment(seg))
 
         def recurse(
-            current: NestedValue, remaining: list[Union[str, int, Literal["*"]]]
-        ) -> list[tuple[Union[dict, list], Union[str, int]]]:
+            current: NestedValue, remaining: list[str | int | Literal["*"]]
+        ) -> list[tuple[dict | list, str | int]]:
             if not remaining:
                 return []
 
@@ -223,6 +225,7 @@ def simulate_api_response(data):
     """
     return json.loads(json.dumps(dict(data)))
 
+
 def polis_gac_to_geometric_mean(n_groups, polis_gac):
     """
     Transform Polis raw-product group-aware-consensus values into geometric mean.
@@ -230,10 +233,7 @@ def polis_gac_to_geometric_mean(n_groups, polis_gac):
     Polis fixture data uses raw product (prod of per-group probabilities).
     Reddwarf uses geometric mean (product^(1/n_groups)) to normalize for group count.
     """
-    return {
-        k: v ** (1.0 / n_groups)
-        for k, v in polis_gac.items()
-    }
+    return {k: v ** (1.0 / n_groups) for k, v in polis_gac.items()}
 
 
 def compute_expected_gac(grouped_stats_df, statement_ids, n_groups):
@@ -244,6 +244,7 @@ def compute_expected_gac(grouped_stats_df, statement_ids, n_groups):
     This matches the DIVERGENCE FROM POLIS in calculate_comment_statistics.
     """
     import pandas as pd
+
     expected = {}
     for statement_id in statement_ids:
         effective_agree_product = 1.0
@@ -262,6 +263,7 @@ class ReportType(Enum):
     PARTICIPANT_VOTES = "participant-votes"
     COMMENT_GROUPS = "comment-groups"
 
+
 def fetch_csv(type: ReportType, output_dir, report_id):
     print(f"Downloading CSVs from remote server to {output_dir}")
     if not os.path.exists(output_dir):
@@ -275,15 +277,18 @@ def fetch_csv(type: ReportType, output_dir, report_id):
         bucket_class=SQLiteBucket,
         bucket_kwargs={
             "path": "test_cache.sqlite",
-            'isolation_level': "EXCLUSIVE",
-            'check_same_thread': False,
+            "isolation_level": "EXCLUSIVE",
+            "check_same_thread": False,
         },
     )
 
-    with open(f"{output_dir}/{report_id}_{type.value}.csv", 'w') as f:
-        r = session.get(f"https://pol.is/api/v3/reportExport/{report_id}/{type.value}.csv")
+    with open(f"{output_dir}/{report_id}_{type.value}.csv", "w") as f:
+        r = session.get(
+            f"https://pol.is/api/v3/reportExport/{report_id}/{type.value}.csv"
+        )
         f.write(r.text)
     return f
+
 
 def convert_ids_to_strings(data_list: list) -> list:
     """Convert integer statement and participant IDs to string IDs"""
@@ -294,6 +299,7 @@ def convert_ids_to_strings(data_list: list) -> list:
             item["statement_id"] = str(item["statement_id"])
     return data_list
 
+
 def convert_participant_ids_to_strings(participant_ids: list[int]) -> list[str]:
-    """ Convert a list of participant IDs (int) to a list of string IDs"""
-    return ["p{}".format(str(pid)) for pid in participant_ids]
+    """Convert a list of participant IDs (int) to a list of string IDs"""
+    return [f"p{str(pid)}" for pid in participant_ids]

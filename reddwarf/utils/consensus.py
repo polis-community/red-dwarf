@@ -1,11 +1,12 @@
+from typing import TypedDict
+
 import numpy as np
 import pandas as pd
-from typing import List, TypedDict
+
+from reddwarf.types.agora import RankedConsensusResult, RankedConsensusStatement
 from reddwarf.utils.matrix import VoteMatrix
-from reddwarf.types.agora import RankedConsensusStatement, RankedConsensusResult
 from reddwarf.utils.stats import (
     apply_bh_with_vote_filter,
-    benjamini_hochberg,
     calculate_comment_statistics,
     format_comment_stats,
     is_significant,
@@ -32,8 +33,8 @@ class ConsensusResult(TypedDict):
     A dictionary containing lists of consensus statements for agreement and disagreement.
     """
 
-    agree: List[ConsensusStatement]
-    disagree: List[ConsensusStatement]
+    agree: list[ConsensusStatement]
+    disagree: list[ConsensusStatement]
 
 
 # TODO: Allow setting `pick_max`, `prob_threshold`, or `confidence`` to `None` in
