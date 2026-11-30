@@ -1,5 +1,7 @@
 import pytest
+
 from reddwarf.data_presenter import print_repness
+
 
 def test_print_repness_minimal():
     mock_repness = {

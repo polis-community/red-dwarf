@@ -1,13 +1,15 @@
+import json
+import os
 from datetime import timedelta
 from enum import Enum
-import os
+from typing import Any, Literal
+
+import numpy as np
 from requests_ratelimiter import SQLiteBucket
 from sklearn.impute import SimpleImputer
+
 from reddwarf.helpers import CachedLimiterSession
 from reddwarf.types.polis import PolisRepness
-from typing import Any, Union, Literal
-import numpy as np
-import json
 
 
 def get_grouped_statement_ids(
@@ -77,7 +79,7 @@ def groupsort_pids_by_cluster(df):
     return [list(map(int, group)) for group in sorted_groups]
 
 
-NestedValue = Union[int, float, list["NestedValue"], dict[str, "NestedValue"]]
+NestedValue = int | float | list["NestedValue"] | dict[str, "NestedValue"]
 NestedDict = dict[str, NestedValue]
 
 
@@ -115,8 +117,8 @@ def flip_signs_by_key(nested_dict: NestedDict, keys: list[str] = []) -> Any:
             return -value
         return value
 
-    def parse_path_segment(segment: str) -> list[Union[str, int, Literal["*"]]]:
-        parts: list[Union[str, int, Literal["*"]]] = []
+    def parse_path_segment(segment: str) -> list[str | int | Literal["*"]]:
+        parts: list[str | int | Literal["*"]] = []
         for match in re.finditer(r"([^\[\]]+)|\[(\d+|\*)\]", segment):
             key, idx = match.groups()
             if key:
@@ -129,15 +131,15 @@ def flip_signs_by_key(nested_dict: NestedDict, keys: list[str] = []) -> Any:
 
     def resolve_targets(
         root: NestedValue, path: str
-    ) -> list[tuple[Union[dict, list], Union[str, int]]]:
+    ) -> list[tuple[dict | list, str | int]]:
         segments = path.split(".")
-        parts: list[Union[str, int, Literal["*"]]] = []
+        parts: list[str | int | Literal["*"]] = []
         for seg in segments:
             parts.extend(parse_path_segment(seg))
 
         def recurse(
-            current: NestedValue, remaining: list[Union[str, int, Literal["*"]]]
-        ) -> list[tuple[Union[dict, list], Union[str, int]]]:
+            current: NestedValue, remaining: list[str | int | Literal["*"]]
+        ) -> list[tuple[dict | list, str | int]]:
             if not remaining:
                 return []
 
@@ -296,4 +298,4 @@ def convert_ids_to_strings(data_list: list) -> list:
 
 def convert_participant_ids_to_strings(participant_ids: list[int]) -> list[str]:
     """ Convert a list of participant IDs (int) to a list of string IDs"""
-    return ["p{}".format(str(pid)) for pid in participant_ids]
+    return [f"p{str(pid)}" for pid in participant_ids]

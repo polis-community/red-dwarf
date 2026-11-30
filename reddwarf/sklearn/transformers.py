@@ -1,5 +1,5 @@
+
 import numpy as np
-from typing import Optional
 from numpy.typing import NDArray
 from sklearn.base import BaseEstimator, TransformerMixin
 
@@ -19,15 +19,14 @@ def calculate_scaling_factors(X_sparse: Array1D | Array2D) -> Array1D:
     # The total number of statements in matrix.
     # TODO: This included zero'd out (moderated) statements. Should it?
     _, n_col = X_sparse.shape
-    n_total_statements = n_features = n_col
+    n_total_statements = n_col  # aka n_features
 
     # List of votes per participant row.
     vote_mask = ~np.isnan(X_sparse)
-    n_participant_votes = n_non_missing = np.count_nonzero(vote_mask, axis=1)
+    n_participant_votes = np.count_nonzero(vote_mask, axis=1)  # aka n_non_missing
     # Ref: https://hyp.is/x6nhItMMEe-v1KtYFgpOiA/gwern.net/doc/sociology/2021-small.pdf
     # Ref: https://github.com/compdemocracy/polis/blob/15aa65c9ca9e37ecf57e2786d7d81a4bd4ad37ef/math/src/polismath/math/pca.clj#L155-L1
 
-    # scaling_factors = np.sqrt(n_features / np.maximum(1, n_non_missing))
     scaling_factors = np.sqrt(n_total_statements / np.maximum(1, n_participant_votes))
 
     return scaling_factors
@@ -42,7 +41,7 @@ class SparsityAwareScaler(BaseEstimator, TransformerMixin):
         capture_step (str | int | None): Name or index of the capture step in the pipeline.
         X_sparse (np.ndarray | None): A sparse array with shape (n_features,)
     """
-    def __init__(self, capture_step: Optional[str | int] = None, X_sparse: Optional[Array1D | Array2D] = None):
+    def __init__(self, capture_step: str | int | None = None, X_sparse: Array1D | Array2D | None = None):
         self.capture_step = capture_step
         self.X_sparse = X_sparse
 

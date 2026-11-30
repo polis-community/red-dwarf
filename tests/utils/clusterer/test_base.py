@@ -1,8 +1,10 @@
-import pytest
 import numpy as np
+import pytest
+from hdbscan import HDBSCAN
+
 from reddwarf.utils.clusterer.base import run_clusterer
 from tests.fixtures import polis_convo_data
-from hdbscan import HDBSCAN
+
 
 @pytest.mark.parametrize("polis_convo_data", ["medium"], indirect=True)
 def test_run_clusterer_hdbscan(polis_convo_data):
@@ -39,7 +41,7 @@ def test_run_clusterer_unknown(polis_convo_data):
     ]).transpose()
 
     with pytest.raises(NotImplementedError):
-        clusterer_model = run_clusterer(
+        run_clusterer(
             X_participants_clusterable=X_math_data,
             clusterer="unknown",
             random_state=42,

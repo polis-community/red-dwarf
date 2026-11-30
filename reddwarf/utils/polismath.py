@@ -1,15 +1,14 @@
-import numpy as np
-from typing import Any, Literal, Tuple
+from typing import Any, Literal
 
+import numpy as np
 from numpy.typing import NDArray
+
 from reddwarf.types.polis import (
+    ParticipantId,
     PolisBaseClusters,
     PolisGroupCluster,
     PolisGroupClusterExpanded,
-    GroupId,
-    ParticipantId,
 )
-
 
 ## POLISMATH HELPERS
 #
@@ -110,7 +109,7 @@ def get_all_participant_ids(
 
     return unique_participant_ids
 
-def extract_data_from_polismath(math_data: Any) -> Tuple[list[ParticipantId], NDArray[np.integer]]:
+def extract_data_from_polismath(math_data: Any) -> tuple[list[ParticipantId], NDArray[np.integer]]:
     """
     A helper to extract specific types of data from polismath data, to avoid having to recalculate it.
 

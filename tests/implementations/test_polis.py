@@ -1,14 +1,15 @@
 import pytest
-from tests.fixtures import polis_convo_data
-from reddwarf.implementations.polis import run_clustering
-from reddwarf.implementations.base import AnalysisOutcome
-from reddwarf.data_loader import Loader
-from reddwarf.utils.statements import process_statements
-from reddwarf.utils.polismath import extract_data_from_polismath
-from numpy.testing import assert_array_equal, assert_array_almost_equal
-from pandas.testing import assert_frame_equal
+from numpy.testing import assert_array_almost_equal, assert_array_equal
 from pandas._testing import assert_dict_equal
+from pandas.testing import assert_frame_equal
+
+from reddwarf.data_loader import Loader
+from reddwarf.implementations.base import AnalysisOutcome
+from reddwarf.implementations.polis import run_clustering
+from reddwarf.utils.polismath import extract_data_from_polismath
+from reddwarf.utils.statements import process_statements
 from tests import helpers
+from tests.fixtures import polis_convo_data
 
 
 # This test will only match polismath for sub-100 participant convos.

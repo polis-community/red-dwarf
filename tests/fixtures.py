@@ -1,8 +1,10 @@
-from typing import Any
-import pytest
 import json
 import re
 from dataclasses import dataclass
+from typing import Any
+
+import pytest
+
 from tests import helpers
 
 REPORT_ID_RE = r"^r[a-z0-9]{20}$"
@@ -77,7 +79,7 @@ def polis_convo_data(request):
 
     if path:
         filename = "math-pca2.json"
-        with open(f"{path}/{filename}", 'r') as f:
+        with open(f"{path}/{filename}") as f:
             data = json.load(f)
 
         yield PolisFixtureResult(
@@ -90,8 +92,9 @@ def polis_convo_data(request):
 
     # If no match of specific local fixture, see if this looks like remote Polis data.
     if re.match(REPORT_ID_RE, request.param) or re.match(CONVO_ID_RE, request.param):
-        from reddwarf.data_loader import Loader
         import tempfile
+
+        from reddwarf.data_loader import Loader
 
         with tempfile.TemporaryDirectory() as tmpdirname:
             # Download remote data based on Polis report or conversation ID.

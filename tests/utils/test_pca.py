@@ -1,12 +1,13 @@
 import pandas as pd
-from numpy.testing import assert_allclose, assert_array_almost_equal
 import pytest
-from reddwarf.utils.statements import process_statements
-from tests.fixtures import polis_convo_data
-from reddwarf.utils.reducer.pca import run_pca
-from reddwarf.utils import matrix as MatrixUtils
+from numpy.testing import assert_allclose, assert_array_almost_equal
+
 from reddwarf.data_loader import Loader
+from reddwarf.utils import matrix as MatrixUtils
+from reddwarf.utils.reducer.pca import run_pca
+from reddwarf.utils.statements import process_statements
 from tests import helpers
+from tests.fixtures import polis_convo_data
 
 
 def test_run_pca_toy():

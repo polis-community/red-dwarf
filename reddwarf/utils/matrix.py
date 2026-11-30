@@ -1,16 +1,16 @@
-import pandas as pd
-import numpy as np
-from sklearn.impute import SimpleImputer
-from typing import List, Dict, Optional, Literal, TypeAlias
-from reddwarf.exceptions import RedDwarfError
+from typing import Literal, TypeAlias
 
+import numpy as np
+import pandas as pd
+
+from reddwarf.exceptions import RedDwarfError
 
 VoteMatrix: TypeAlias = pd.DataFrame
 
 def filter_votes(
-        votes: List[Dict],
-        cutoff: Optional[int] = None,
-) -> List[Dict]:
+        votes: list[dict],
+        cutoff: int | None = None,
+) -> list[dict]:
     """
     Filters a list of votes.
 
@@ -51,8 +51,8 @@ def filter_votes(
     return votes
 
 def generate_raw_matrix(
-        votes: List[Dict],
-        cutoff: Optional[int] = None,
+        votes: list[dict],
+        cutoff: int | None = None,
 ) -> VoteMatrix:
     """
     Generates a raw vote matrix from a list of vote records.
@@ -106,7 +106,7 @@ def generate_raw_matrix(
 
     return raw_matrix
 
-def get_unvoted_statement_ids(vote_matrix: VoteMatrix) -> List[int]:
+def get_unvoted_statement_ids(vote_matrix: VoteMatrix) -> list[int]:
     """
     A method intended to be piped into a VoteMatrix DataFrame, returning list of unvoted statement IDs.
 
@@ -170,8 +170,8 @@ def get_clusterable_participant_ids(vote_matrix: VoteMatrix, vote_threshold: int
 def filter_matrix(
         vote_matrix: VoteMatrix,
         min_user_vote_threshold: int = 7,
-        active_statement_ids: List[int] = [],
-        keep_participant_ids: List[int] = [],
+        active_statement_ids: list[int] = [],
+        keep_participant_ids: list[int] = [],
         unvoted_filter_type: Literal["drop", "zero"] = "drop",
 ) -> VoteMatrix:
     """

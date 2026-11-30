@@ -1,16 +1,16 @@
-from typing import List, Literal, Optional
+from typing import Literal
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.cluster import KMeans, kmeans_plusplus
 from sklearn.metrics import silhouette_score
-from sklearn.utils.validation import check_random_state, check_array
+from sklearn.utils.validation import check_array, check_random_state
 
 from reddwarf.sklearn.model_selection import GridSearchNonCV
 
 InitStrategy = Literal["k-means++", "random", "polis"]
-VALID_INIT_STRATEGIES: List[str] = ["k-means++", "random", "polis"]
+VALID_INIT_STRATEGIES: list[str] = ["k-means++", "random", "polis"]
 
 
 def _to_range(r) -> range:
@@ -80,7 +80,7 @@ class PolisKMeans(KMeans):
         self,
         n_clusters=8,
         init: InitStrategy = "k-means++",
-        init_centers: Optional[ArrayLike] = None,
+        init_centers: ArrayLike | None = None,
         n_init="auto",
         max_iter=300,
         tol=1e-4,
@@ -183,9 +183,9 @@ class PolisKMeansDownsampler(BaseEstimator, TransformerMixin):
     def __init__(
         self,
         n_clusters: int = 100,
-        random_state: Optional[int] = None,
+        random_state: int | None = None,
         init: InitStrategy = "k-means++",
-        init_centers: Optional[ArrayLike] = None,
+        init_centers: ArrayLike | None = None,
     ):
         self.n_clusters = n_clusters
         self.random_state = random_state
@@ -203,7 +203,7 @@ class PolisKMeansDownsampler(BaseEstimator, TransformerMixin):
         self.kmeans_.fit(X)
         return self
 
-    def transform(self, X, y=None) -> Optional[np.ndarray]:
+    def transform(self, X, y=None) -> np.ndarray | None:
         return self.kmeans_.cluster_centers_ if self.kmeans_ else None
 
 
@@ -237,10 +237,10 @@ class BestPolisKMeans(BaseEstimator):
 
     def __init__(
         self,
-        k_bounds: Optional[List[int]] = None,
+        k_bounds: list[int] | None = None,
         init: InitStrategy = "polis",
-        init_centers: Optional[ArrayLike] = None,
-        random_state: Optional[int] = None,
+        init_centers: ArrayLike | None = None,
+        random_state: int | None = None,
     ):
         self.k_bounds = k_bounds or [2, 5]
         self.init = init
@@ -278,7 +278,7 @@ class BestPolisKMeans(BaseEstimator):
 
         return self
 
-    def fit_predict(self, X: NDArray, y=None, **kwargs) -> Optional[np.ndarray]:
+    def fit_predict(self, X: NDArray, y=None, **kwargs) -> np.ndarray | None:
         """Fit the clusterer and return cluster labels."""
         self.fit(X)
         return self.best_estimator_.labels_ if self.best_estimator_ is not None else None

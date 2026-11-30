@@ -1,12 +1,13 @@
-from reddwarf import utils
-from reddwarf.exceptions import RedDwarfError
-
-import pytest
-from pandas.testing import assert_frame_equal
-import pandas as pd
 from collections import namedtuple
 from random import shuffle
+
+import pandas as pd
+import pytest
 from numpy import nan
+from pandas.testing import assert_frame_equal
+
+from reddwarf import utils
+from reddwarf.exceptions import RedDwarfError
 
 statement_count = lambda vote_matrix: vote_matrix.shape[1]
 participant_count = lambda vote_matrix: vote_matrix.shape[0]

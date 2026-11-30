@@ -1,13 +1,13 @@
-from typing import Optional
 from dataclasses import dataclass
+
 import pandas as pd
 from pandas import DataFrame
 
 from reddwarf.implementations import base
-from reddwarf.types.agora import RankedRepnessStatement, RankedConsensusResult
+from reddwarf.types.agora import RankedConsensusResult, RankedRepnessStatement
+from reddwarf.utils.clusterer.base import ClustererModel
 from reddwarf.utils.consensus import rank_consensus_statements
 from reddwarf.utils.reducer.base import ReducerModel
-from reddwarf.utils.clusterer.base import ClustererModel
 from reddwarf.utils.stats import rank_representative_statements
 
 
@@ -37,7 +37,7 @@ class AgoraClusteringResult:
     statements_df: DataFrame
     participants_df: DataFrame
     participant_projections: dict
-    statement_projections: Optional[dict]
+    statement_projections: dict | None
     group_aware_consensus: dict
     ranked_repness: dict[int, list[RankedRepnessStatement]]
     ranked_consensus: RankedConsensusResult

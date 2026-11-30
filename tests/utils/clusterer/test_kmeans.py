@@ -1,13 +1,14 @@
-import pytest
 import numpy as np
+import pandas as pd
+import pytest
+
 from reddwarf.utils.clusterer.kmeans import (
     calculate_kmeans_silhouette_score,
-    run_kmeans,
     find_best_kmeans,
+    run_kmeans,
 )
 from tests.fixtures import polis_convo_data
 from tests.helpers import transform_base_clusters_to_participant_coords
-import pandas as pd
 
 
 def test_find_best_kmeans_rejects_singleton_clusters():

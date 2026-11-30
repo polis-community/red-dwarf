@@ -1,27 +1,27 @@
-from enum import Enum
-from typing import Generic, Optional, Literal, TypeVar
 from dataclasses import dataclass
+from enum import Enum
+from typing import Generic, Literal, TypeVar
+
 import numpy as np
 import pandas as pd
 from pandas import DataFrame
 from sklearn.decomposition import PCA
+
 from reddwarf.types.polis import PolisRepness
-from reddwarf.utils.clusterer.base import run_clusterer
+from reddwarf.utils.clusterer.base import ClustererModel, ClustererType, run_clusterer
 from reddwarf.utils.clusterer.kmeans import calculate_kmeans_silhouette_score
-from reddwarf.utils.consensus import select_consensus_statements, ConsensusResult
+from reddwarf.utils.consensus import ConsensusResult, select_consensus_statements
 from reddwarf.utils.matrix import (
     generate_raw_matrix,
-    simple_filter_matrix,
     get_clusterable_participant_ids,
+    simple_filter_matrix,
 )
-from reddwarf.utils.reducer.base import ReducerType, ReducerModel, run_reducer
-from reddwarf.utils.clusterer.base import ClustererType, ClustererModel
+from reddwarf.utils.reducer.base import ReducerModel, ReducerType, run_reducer
 from reddwarf.utils.stats import (
     calculate_comment_statistics_dataframes,
     populate_priority_calculations_into_statements_df,
     select_representative_statements,
 )
-
 
 T = TypeVar("T")
 
@@ -59,7 +59,7 @@ class PcaProjectionResult:
     statements_df: DataFrame
     participant_ids_to_cluster: list[int]
     participant_projections: dict
-    statement_projections: Optional[dict]
+    statement_projections: dict | None
 
 
 @dataclass(frozen=True)
@@ -110,7 +110,7 @@ class PolisClusteringResult:
     statements_df: DataFrame
     participants_df: DataFrame
     participant_projections: dict
-    statement_projections: Optional[dict]
+    statement_projections: dict | None
     group_aware_consensus: dict
     consensus: ConsensusResult
     repness: PolisRepness
@@ -132,7 +132,7 @@ def get_insufficient_data_reason(
     mod_out_statement_ids: list[int] | None = None,
     min_user_vote_threshold: int = 7,
     keep_participant_ids: list[int] | None = None,
-    force_group_count: Optional[int] = None,
+    force_group_count: int | None = None,
 ) -> InsufficientDataReason | None:
     """Return a typed insufficient-data reason, or None when compute can proceed."""
     if len(votes) == 0:
@@ -180,7 +180,7 @@ def prepare_pca_projection(
     meta_statement_ids: list[int] | None = None,
     min_user_vote_threshold: int = 7,
     keep_participant_ids: list[int] | None = None,
-    random_state: Optional[int] = None,
+    random_state: int | None = None,
 ) -> PcaProjectionResult:
     """Build the vote matrix, filtering, and PCA projection once for reuse across k candidates."""
     reducer_kwargs = reducer_kwargs or {}
@@ -348,8 +348,8 @@ def run_kmeans_on_pca_projection(
     *,
     projection: PcaProjectionResult,
     force_group_count: int,
-    init_centers: Optional[list[list[float]]] = None,
-    random_state: Optional[int] = None,
+    init_centers: list[list[float]] | None = None,
+    random_state: int | None = None,
     mod_out_statement_ids: list[int] | None = None,
     pick_max: int = 5,
     confidence: float = 0.9,
@@ -403,8 +403,8 @@ def _run_kmeans_on_pca_projection(
     *,
     projection: PcaProjectionResult,
     force_group_count: int,
-    init_centers: Optional[list[list[float]]] = None,
-    random_state: Optional[int] = None,
+    init_centers: list[list[float]] | None = None,
+    random_state: int | None = None,
     mod_out_statement_ids: list[int] | None = None,
     pick_max: int = 5,
     confidence: float = 0.9,
@@ -436,8 +436,8 @@ def run_kmeans_candidates_on_pca_projection(
     projection: PcaProjectionResult,
     max_group_count: int = 5,
     candidate_group_counts: Literal["all"] | list[int] = "all",
-    init_centers: Optional[list[list[float]]] = None,
-    random_state: Optional[int] = None,
+    init_centers: list[list[float]] | None = None,
+    random_state: int | None = None,
     mod_out_statement_ids: list[int] | None = None,
     pick_max: int = 5,
     confidence: float = 0.9,
@@ -531,10 +531,10 @@ def run_pipeline(
     meta_statement_ids: list[int] = [],
     min_user_vote_threshold: int = 7,
     keep_participant_ids: list[int] = [],
-    init_centers: Optional[list[list[float]]] = None,
+    init_centers: list[list[float]] | None = None,
     max_group_count: int = 5,
-    force_group_count: Optional[int] = None,
-    random_state: Optional[int] = None,
+    force_group_count: int | None = None,
+    random_state: int | None = None,
     pick_max: int = 5,
     confidence: float = 0.9,
     consensus_mode: Literal["standard", "legacy"] = "standard",
@@ -650,10 +650,10 @@ def _run_single_pipeline(
     meta_statement_ids: list[int] = [],
     min_user_vote_threshold: int = 7,
     keep_participant_ids: list[int] = [],
-    init_centers: Optional[list[list[float]]] = None,
+    init_centers: list[list[float]] | None = None,
     max_group_count: int = 5,
-    force_group_count: Optional[int] = None,
-    random_state: Optional[int] = None,
+    force_group_count: int | None = None,
+    random_state: int | None = None,
     pick_max: int = 5,
     confidence: float = 0.9,
     consensus_mode: Literal["standard", "legacy"] = "standard",

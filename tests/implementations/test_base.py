@@ -1,6 +1,8 @@
-import pytest
 import numpy as np
+import pytest
 from pandas.testing import assert_frame_equal
+
+from reddwarf.data_loader import Loader
 from reddwarf.implementations.base import (
     AnalysisOutcome,
     InsufficientDataReason,
@@ -9,11 +11,9 @@ from reddwarf.implementations.base import (
     run_kmeans_on_pca_projection,
     run_pipeline,
 )
-from reddwarf.data_loader import Loader
 from reddwarf.utils.statements import process_statements
-from tests.fixtures import polis_convo_data, convert_ids
 from tests import helpers
-
+from tests.fixtures import convert_ids, polis_convo_data
 
 ## Determinism via random_seed for run_pipeline()
 

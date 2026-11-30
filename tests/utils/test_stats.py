@@ -1,12 +1,12 @@
 import numpy as np
 import pandas as pd
 import pytest
-from tests.fixtures import polis_convo_data
-from reddwarf.utils import stats
 
-from reddwarf.utils import stats, polismath, matrix
 from reddwarf.data_loader import Loader
+from reddwarf.utils import matrix, polismath, stats
 from tests import helpers
+from tests.fixtures import polis_convo_data
+
 
 def test_importance_metric_no_votes():
     expected_importance = [ 1/4,   2/4,   1,     2,      4   ]

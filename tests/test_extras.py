@@ -1,10 +1,9 @@
-import sys
-import importlib
 import builtins
+import importlib
+import sys
+
 import pytest
-
 from sklearn.datasets import make_blobs
-
 
 realimport = builtins.__import__
 

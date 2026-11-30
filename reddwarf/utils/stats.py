@@ -1,15 +1,17 @@
-import pandas as pd
-import numpy as np
-from numpy.typing import ArrayLike, NDArray
-from typing import Tuple, Optional, Literal
 from types import SimpleNamespace
+from typing import Literal
+
+import numpy as np
+import pandas as pd
+from numpy.typing import ArrayLike, NDArray
 from scipy.stats import norm
-from reddwarf.utils.matrix import VoteMatrix
+
+from reddwarf.types.agora import RankedRepnessStatement
 from reddwarf.types.polis import (
     PolisRepness,
     PolisRepnessStatement,
 )
-from reddwarf.types.agora import RankedRepnessStatement
+from reddwarf.utils.matrix import VoteMatrix
 from reddwarf.utils.reducer.pca import calculate_extremity
 
 
@@ -264,7 +266,7 @@ votes = SimpleNamespace(A=0, D=1)
 
 def count_votes(
     values: ArrayLike,
-    vote_value: Optional[int] = None,
+    vote_value: int | None = None,
 ) -> np.int64 | NDArray[np.int64]:
     values = np.asarray(values)
     if vote_value:
@@ -294,10 +296,10 @@ def probability(count, total, pseudo_count: ArrayLike = 1):
 
 def calculate_comment_statistics(
     vote_matrix: VoteMatrix,
-    cluster_labels: Optional[list[int] | NDArray[np.integer]] = None,
+    cluster_labels: list[int] | NDArray[np.integer] | None = None,
     pseudo_count: int = 1,
     consensus_mode: Literal["standard", "legacy"] = "standard",
-) -> Tuple[
+) -> tuple[
     np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray
 ]:
     """
@@ -510,10 +512,10 @@ def format_comment_stats(statement: pd.Series) -> PolisRepnessStatement:
 
 def calculate_comment_statistics_dataframes(
     vote_matrix: VoteMatrix,
-    cluster_labels: Optional[list[int] | NDArray[np.integer]] = None,
+    cluster_labels: list[int] | NDArray[np.integer] | None = None,
     pseudo_count: int = 1,
     consensus_mode: Literal["standard", "legacy"] = "standard",
-) -> Tuple[pd.DataFrame, pd.DataFrame]:
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     Calculates comparative statement statistics across all votes and groups, generating dataframes.
 

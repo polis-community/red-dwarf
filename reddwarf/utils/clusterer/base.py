@@ -1,11 +1,14 @@
-from typing import Literal, Optional, Union, TypeAlias, TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal, TypeAlias, Union
+
 from numpy.typing import NDArray
+
 from reddwarf.exceptions import try_import
 from reddwarf.sklearn.cluster import PolisKMeans
 from reddwarf.utils.clusterer.kmeans import find_best_kmeans
 
 if TYPE_CHECKING:
     from hdbscan import HDBSCAN
+
     from reddwarf.sklearn.cluster import PolisKMeans
 
 ClustererModel: TypeAlias = Union["HDBSCAN", "PolisKMeans"]
@@ -20,7 +23,7 @@ def run_clusterer(
     init_centers=None,
     random_state=None,
     **clusterer_kwargs,
-) -> Optional[ClustererModel]:
+) -> ClustererModel | None:
     match clusterer:
         case "kmeans":
             if force_group_count:

@@ -1,5 +1,6 @@
-from sklearn.model_selection import GridSearchCV
 import numpy as np
+from sklearn.model_selection import GridSearchCV
+
 
 class GridSearchNonCV(GridSearchCV):
     """

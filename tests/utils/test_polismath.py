@@ -1,9 +1,11 @@
 import pytest
-from reddwarf.utils import polismath
-from tests.fixtures import polis_convo_data
-from reddwarf.utils import matrix as MatrixUtils
-from reddwarf.utils.polismath import get_corrected_centroid_guesses
+
 from reddwarf.data_loader import Loader
+from reddwarf.utils import matrix as MatrixUtils
+from reddwarf.utils import polismath
+from reddwarf.utils.polismath import get_corrected_centroid_guesses
+from tests.fixtures import polis_convo_data
+
 
 # TODO: Figure out if in-conv is always equivalent. If so, remove this test.
 @pytest.mark.parametrize("polis_convo_data", ["small-no-meta", "small-with-meta", "medium-with-meta", "medium-no-meta"], indirect=True)

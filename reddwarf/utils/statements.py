@@ -1,5 +1,7 @@
 import pandas as pd
+
 from reddwarf.models import ModeratedEnum
+
 
 def process_statements(
     statement_data: list[dict] = [],

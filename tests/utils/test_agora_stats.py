@@ -3,15 +3,14 @@ import pandas as pd
 import pytest
 from numpy.testing import assert_array_equal
 
+from reddwarf.implementations.agora import compute_effective_agreement_gac
+from reddwarf.utils.consensus import rank_consensus_statements
 from reddwarf.utils.stats import (
     benjamini_hochberg,
     calculate_comment_statistics_dataframes,
     rank_representative_statements,
     z_to_pvalue,
 )
-from reddwarf.utils.consensus import rank_consensus_statements
-from reddwarf.implementations.agora import compute_effective_agreement_gac
-
 
 # --- z_to_pvalue ---
 

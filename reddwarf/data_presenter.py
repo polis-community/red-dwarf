@@ -1,12 +1,11 @@
 from collections import defaultdict
-from typing import List, Optional
-from reddwarf.types.polis import PolisRepness
+
 import numpy as np
 
-from reddwarf.implementations.base import PolisClusteringResult
-from reddwarf.utils.consensus import ConsensusResult
-
 from reddwarf.exceptions import try_import
+from reddwarf.implementations.base import PolisClusteringResult
+from reddwarf.types.polis import PolisRepness
+from reddwarf.utils.consensus import ConsensusResult
 
 # Support optional extras groups by throwing a warning more helpful than default error.
 matplotlib = try_import("matplotlib", extra="plots")
@@ -73,7 +72,7 @@ def generate_figure_polis(
 def generate_figure(
     coord_data,
     coord_labels=None,
-    cluster_labels: Optional[List[int]] = None,
+    cluster_labels: list[int] | None = None,
     flip_x: bool = False,
     flip_y: bool = False,
 ) -> None:
@@ -266,7 +265,7 @@ def print_repness(
     for gid, repful_statements in repness.items():
         gid = int(gid)
         group_label = GROUP_LABEL_NAMES[gid]
-        print("## GROUP {group_label}".format(group_label=group_label))
+        print(f"## GROUP {group_label}")
         print()
 
         for rep_st in repful_statements:

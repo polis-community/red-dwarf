@@ -1,5 +1,7 @@
 import sys
+
 from reddwarf.data_loader import Loader
+
 
 def main():
     if len(sys.argv) == 3:

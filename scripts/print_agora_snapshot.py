@@ -73,7 +73,7 @@ def main():
     for gid in group_ids:
         print()
         print(f"--- Group {gid} ---")
-        print(f" #  Sel  Dir    Stmt  Effect  Text")
+        print(" #  Sel  Dir    Stmt  Effect  Text")
         print(f"{'':>33}{' |'.join(f'  G{g} pa/pd (na/nd/ns)' for g in group_ids)}")
         for s in result.ranked_repness[gid]:
             sel = "[*]" if s.selected else "[ ]"
@@ -97,7 +97,7 @@ def main():
     print()
     print("=== GROUP-AWARE CONSENSUS (AGREE) ===")
     sorted_agree = sorted(active_gac_agree, key=lambda x: x[1], reverse=True)
-    print(f" #  Stmt  GAC     Text")
+    print(" #  Stmt  GAC     Text")
     print(f"{'':>24}{' |'.join(f'  G{g} pa (na/nd/ns)' for g in group_ids)}")
     for rank, (sid, score) in enumerate(sorted_agree, 1):
         text = truncate(stmt_text.get(sid, "?"), 30)
@@ -114,7 +114,7 @@ def main():
     print()
     print("=== GROUP-AWARE CONSENSUS (DISAGREE) ===")
     sorted_disagree = sorted(active_gac_disagree, key=lambda x: x[1], reverse=True)
-    print(f" #  Stmt  GAC     Text")
+    print(" #  Stmt  GAC     Text")
     print(f"{'':>24}{' |'.join(f'  G{g} pd (na/nd/ns)' for g in group_ids)}")
     for rank, (sid, score) in enumerate(sorted_disagree, 1):
         text = truncate(stmt_text.get(sid, "?"), 30)
@@ -130,7 +130,7 @@ def main():
     # Consensus statements (agree)
     print()
     print("=== CONSENSUS STATEMENTS (AGREE) ===")
-    print(f" #  Sel  Stmt  Effect  pa    na/nd/ns  p_adj    Text")
+    print(" #  Sel  Stmt  Effect  pa    na/nd/ns  p_adj    Text")
     for s in result.ranked_consensus.agree:
         sel = "[*]" if s.selected else "[ ]"
         text = truncate(stmt_text.get(s.statement_id, "?"), 30)
@@ -139,7 +139,7 @@ def main():
     # Consensus statements (disagree)
     print()
     print("=== CONSENSUS STATEMENTS (DISAGREE) ===")
-    print(f" #  Sel  Stmt  Effect  pd    na/nd/ns  p_adj    Text")
+    print(" #  Sel  Stmt  Effect  pd    na/nd/ns  p_adj    Text")
     for s in result.ranked_consensus.disagree:
         sel = "[*]" if s.selected else "[ ]"
         text = truncate(stmt_text.get(s.statement_id, "?"), 30)
@@ -157,7 +157,7 @@ def main():
         divergences.append((sid, max_diff))
     divergences.sort(key=lambda x: x[1], reverse=True)
 
-    print(f" #  Stmt  Div     Text")
+    print(" #  Stmt  Div     Text")
     print(f"{'':>24}{' |'.join(f'  G{g} pa/pd (na/nd/ns)' for g in group_ids)}")
     for rank, (sid, div) in enumerate(divergences, 1):
         text = truncate(stmt_text.get(sid, "?"), 30)

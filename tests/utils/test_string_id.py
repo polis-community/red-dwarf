@@ -1,18 +1,20 @@
-import pytest
 import numpy as np
-from tests import helpers
-from tests.fixtures import polis_convo_data
-from numpy.testing import assert_array_equal, assert_array_almost_equal
-from reddwarf.utils import stats, polismath, matrix, statements as stmnts
-from pandas.testing import assert_frame_equal
+import pytest
+from numpy.testing import assert_array_almost_equal, assert_array_equal
 from pandas._testing import assert_dict_equal
-from reddwarf.types.polis import PolisRepness
+from pandas.testing import assert_frame_equal
+
 from reddwarf.data_loader import Loader
-from reddwarf.utils import matrix as MatrixUtils
 from reddwarf.implementations.base import AnalysisOutcome, run_pipeline
 from reddwarf.implementations.polis import run_clustering
-from reddwarf.utils.statements import process_statements
+from reddwarf.types.polis import PolisRepness
+from reddwarf.utils import matrix, polismath, stats
+from reddwarf.utils import matrix as MatrixUtils
+from reddwarf.utils import statements as stmnts
 from reddwarf.utils.polismath import extract_data_from_polismath
+from reddwarf.utils.statements import process_statements
+from tests import helpers
+from tests.fixtures import polis_convo_data
 from tests.helpers import get_grouped_statement_ids
 
 

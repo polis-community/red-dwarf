@@ -1,12 +1,14 @@
-import json
-from fake_useragent import UserAgent
-from datetime import timedelta
-from requests_ratelimiter import SQLiteBucket, LimiterSession
 import csv
+import json
+from datetime import timedelta
 from io import StringIO
-from reddwarf.models import Vote, Statement
-from reddwarf.helpers import CachedLimiterSession
+
+from fake_useragent import UserAgent
+from requests_ratelimiter import LimiterSession, SQLiteBucket
+
 from reddwarf.data_exporter import Exporter
+from reddwarf.helpers import CachedLimiterSession
+from reddwarf.models import Statement, Vote
 
 ua = UserAgent()
 
@@ -103,7 +105,7 @@ class Loader:
             elif self.data_source == "api":
                 self.load_api_data()
             else:
-                raise ValueError("Unknown data_source: {}".format(self.data_source))
+                raise ValueError(f"Unknown data_source: {self.data_source}")
 
         if self.output_dir:
             self.export_data(output_dir, format="json")
