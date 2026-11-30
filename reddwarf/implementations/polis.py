@@ -1,4 +1,5 @@
 from collections.abc import Mapping, Sequence
+from typing import Literal
 
 from reddwarf.implementations import base
 
@@ -21,7 +22,7 @@ def run_clustering(
     random_state: int | None = None,
     pick_max: int = 5,
     confidence: float = 0.9,
-    consensus_mode: base.Literal["standard", "legacy"] = "legacy",
+    consensus_mode: Literal["standard", "legacy"] = "legacy",
     candidate_group_counts: base.CandidateGroupCounts = None,
 ) -> base.TypedPolisPipelineResult:
     return run_pipeline(
@@ -61,7 +62,7 @@ def run_pipeline(
     random_state: int | None = None,
     pick_max: int = 5,
     confidence: float = 0.9,
-    consensus_mode: base.Literal["standard", "legacy"] = "legacy",
+    consensus_mode: Literal["standard", "legacy"] = "legacy",
     candidate_group_counts: base.CandidateGroupCounts = None,
 ) -> base.TypedPolisPipelineResult:
     return base.run_pipeline(
