@@ -4,6 +4,7 @@ from datetime import timedelta
 from io import StringIO
 
 from fake_useragent import UserAgent
+from requests.structures import CaseInsensitiveDict
 from requests_ratelimiter import LimiterSession, SQLiteBucket
 
 from reddwarf.data_exporter import Exporter
@@ -178,9 +179,7 @@ class Loader:
             )
         else:
             self.session = LimiterSession(per_second=5)
-        self.session.headers = {
-            "User-Agent": ua.random,
-        }
+        self.session.headers = CaseInsensitiveDict({"User-Agent": ua.random})
 
     def get_polis_export_directory_url(self, report_id):
         """
