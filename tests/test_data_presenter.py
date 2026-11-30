@@ -10,7 +10,7 @@ def test_print_repness_minimal():
         ],
         "1": [
             {"tid": 1, "n-success": 9, "n-trials": 10, "repful-for": "disagree"},
-        ]
+        ],
     }
 
     mock_statements = [
@@ -19,6 +19,7 @@ def test_print_repness_minimal():
     ]
 
     print_repness(repness=mock_repness, statements_data=mock_statements)
+
 
 @pytest.mark.skip
 def test_print_repness_real_data():

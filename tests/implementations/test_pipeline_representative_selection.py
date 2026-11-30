@@ -65,9 +65,9 @@ def _run_pipeline_pair(vote_matrix: pd.DataFrame) -> PipelineSelectionResults:
         group_id = int(participants.loc[0, "cluster_id"])
         assert participants["to_cluster"].all()
         assert set(participants.index) == set(range(40))
-        assert set(
-            participants.index[participants["cluster_id"] == group_id]
-        ) == set(range(20))
+        assert set(participants.index[participants["cluster_id"] == group_id]) == set(
+            range(20)
+        )
         assert participants["cluster_id"].nunique() == 2
 
     return PipelineSelectionResults(

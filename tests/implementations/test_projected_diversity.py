@@ -90,8 +90,12 @@ def test_reusable_projection_returns_typed_outcomes() -> None:
         min_user_vote_threshold=2,
         random_state=0,
     )
-    valid = base.run_kmeans_on_pca_projection(projection=projection, force_group_count=2)
-    invalid = base.run_kmeans_on_pca_projection(projection=projection, force_group_count=4)
+    valid = base.run_kmeans_on_pca_projection(
+        projection=projection, force_group_count=2
+    )
+    invalid = base.run_kmeans_on_pca_projection(
+        projection=projection, force_group_count=4
+    )
 
     assert isinstance(valid, base.AnalysisSuccess)
     assert valid.result.participants_df["cluster_id"].nunique() == 2
@@ -130,7 +134,9 @@ def test_automatic_group_search_is_bounded_by_projected_diversity() -> None:
 
 def test_unrelated_clustering_errors_propagate() -> None:
     with (
-        patch.object(base, "run_clusterer", side_effect=ValueError("unrelated failure")),
+        patch.object(
+            base, "run_clusterer", side_effect=ValueError("unrelated failure")
+        ),
         pytest.raises(ValueError, match="unrelated failure"),
     ):
         base.run_pipeline(

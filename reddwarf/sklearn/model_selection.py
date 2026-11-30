@@ -10,19 +10,20 @@ class GridSearchNonCV(GridSearchCV):
     Normally, `GridSearchCV` splits up the `X` data and scores each "fold" of data.
     This is identical, but we automatically use the full dataset in each fold.
     """
+
     def __init__(self, estimator, param_grid, scoring=None, refit=True, **kwargs):
         # Default CV is a single fold: train = test = full dataset
         self._default_cv = None  # we'll set it in fit() when we have data size
 
         # User can override cv via kwargs
-        self._user_provided_cv = 'cv' in kwargs
+        self._user_provided_cv = "cv" in kwargs
         super().__init__(
             estimator=estimator,
             param_grid=param_grid,
             scoring=scoring,
             refit=refit,
             cv=None,  # will be overwritten in fit()
-            **kwargs
+            **kwargs,
         )
 
     def fit(self, X, y=None, **fit_params):

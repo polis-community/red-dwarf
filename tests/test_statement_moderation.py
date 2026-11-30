@@ -52,7 +52,9 @@ def test_unknown_moderation_does_not_manufacture_approval(polis_backward_compat)
 def test_strict_moderation_requires_known_status():
     statement = Statement.model_validate(_statement_data()).model_dump(mode="json")
 
-    with pytest.raises(ValueError, match="Strict moderation requires moderation metadata"):
+    with pytest.raises(
+        ValueError, match="Strict moderation requires moderation metadata"
+    ):
         process_statements(
             statement_data=[statement],
             polis_backward_compat=False,

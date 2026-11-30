@@ -1,4 +1,3 @@
-
 import numpy as np
 from numpy.typing import ArrayLike
 
@@ -7,9 +6,9 @@ from reddwarf.utils.reducer.base import ReducerModel, run_reducer
 
 
 def run_pca(
-        vote_matrix: VoteMatrix,
-        n_components: int = 2,
-) -> tuple[ np.ndarray, np.ndarray | None, ReducerModel ]:
+    vote_matrix: VoteMatrix,
+    n_components: int = 2,
+) -> tuple[np.ndarray, np.ndarray | None, ReducerModel]:
     """
     Process a prepared vote matrix to be imputed and return projected participant data,
     as well as eigenvectors and eigenvalues.
@@ -32,6 +31,7 @@ def run_pca(
     )
 
     return projected_participants, projected_statements, pca
+
 
 def calculate_extremity(projections: ArrayLike):
     # Compute extremity as vector magnitude on rows.

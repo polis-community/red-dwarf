@@ -225,6 +225,7 @@ def simulate_api_response(data):
     """
     return json.loads(json.dumps(dict(data)))
 
+
 def polis_gac_to_geometric_mean(n_groups, polis_gac):
     """
     Transform Polis raw-product group-aware-consensus values into geometric mean.
@@ -232,10 +233,7 @@ def polis_gac_to_geometric_mean(n_groups, polis_gac):
     Polis fixture data uses raw product (prod of per-group probabilities).
     Reddwarf uses geometric mean (product^(1/n_groups)) to normalize for group count.
     """
-    return {
-        k: v ** (1.0 / n_groups)
-        for k, v in polis_gac.items()
-    }
+    return {k: v ** (1.0 / n_groups) for k, v in polis_gac.items()}
 
 
 def compute_expected_gac(grouped_stats_df, statement_ids, n_groups):
@@ -246,6 +244,7 @@ def compute_expected_gac(grouped_stats_df, statement_ids, n_groups):
     This matches the DIVERGENCE FROM POLIS in calculate_comment_statistics.
     """
     import pandas as pd
+
     expected = {}
     for statement_id in statement_ids:
         effective_agree_product = 1.0
@@ -264,6 +263,7 @@ class ReportType(Enum):
     PARTICIPANT_VOTES = "participant-votes"
     COMMENT_GROUPS = "comment-groups"
 
+
 def fetch_csv(type: ReportType, output_dir, report_id):
     print(f"Downloading CSVs from remote server to {output_dir}")
     if not os.path.exists(output_dir):
@@ -277,15 +277,18 @@ def fetch_csv(type: ReportType, output_dir, report_id):
         bucket_class=SQLiteBucket,
         bucket_kwargs={
             "path": "test_cache.sqlite",
-            'isolation_level': "EXCLUSIVE",
-            'check_same_thread': False,
+            "isolation_level": "EXCLUSIVE",
+            "check_same_thread": False,
         },
     )
 
-    with open(f"{output_dir}/{report_id}_{type.value}.csv", 'w') as f:
-        r = session.get(f"https://pol.is/api/v3/reportExport/{report_id}/{type.value}.csv")
+    with open(f"{output_dir}/{report_id}_{type.value}.csv", "w") as f:
+        r = session.get(
+            f"https://pol.is/api/v3/reportExport/{report_id}/{type.value}.csv"
+        )
         f.write(r.text)
     return f
+
 
 def convert_ids_to_strings(data_list: list) -> list:
     """Convert integer statement and participant IDs to string IDs"""
@@ -296,6 +299,7 @@ def convert_ids_to_strings(data_list: list) -> list:
             item["statement_id"] = str(item["statement_id"])
     return data_list
 
+
 def convert_participant_ids_to_strings(participant_ids: list[int]) -> list[str]:
-    """ Convert a list of participant IDs (int) to a list of string IDs"""
+    """Convert a list of participant IDs (int) to a list of string IDs"""
     return [f"p{str(pid)}" for pid in participant_ids]

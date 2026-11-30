@@ -43,7 +43,9 @@ class AgoraClusteringResult:
     ranked_consensus: RankedConsensusResult
 
 
-TypedAgoraClusteringResult = base.AnalysisSuccess[AgoraClusteringResult] | base.AnalysisInsufficientData
+TypedAgoraClusteringResult = (
+    base.AnalysisSuccess[AgoraClusteringResult] | base.AnalysisInsufficientData
+)
 TypedAgoraKMeansCandidatesResult = (
     base.AnalysisSuccess[base.KMeansCandidatesResult[AgoraClusteringResult]]
     | base.AnalysisInsufficientData

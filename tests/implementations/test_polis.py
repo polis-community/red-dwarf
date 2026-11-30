@@ -87,7 +87,9 @@ def test_run_clustering_real_data_small(polis_convo_data):
 
     # Check projected participants
     # Ensure we have as many expected coords as calculated coords.
-    clustered_participants_df = result.participants_df.loc[result.participants_df["to_cluster"], :]
+    clustered_participants_df = result.participants_df.loc[
+        result.participants_df["to_cluster"], :
+    ]
     assert len(clustered_participants_df.index) == len(expected_projected_ptpts)
 
     for projection in expected_projected_ptpts:
@@ -100,7 +102,9 @@ def test_run_clustering_real_data_small(polis_convo_data):
 
     # Check that the cluster labels all match when K is forced to match.
     _, expected_cluster_labels = extract_data_from_polismath(math_data)
-    clustered_participants_df = result.participants_df.loc[result.participants_df["to_cluster"], :]
+    clustered_participants_df = result.participants_df.loc[
+        result.participants_df["to_cluster"], :
+    ]
     calculated_cluster_labels = clustered_participants_df["cluster_id"].values
     assert_array_equal(calculated_cluster_labels, expected_cluster_labels)  # type:ignore
 
@@ -160,7 +164,9 @@ def test_run_clustering_is_reproducible(polis_convo_data):
     assert cluster_run_1.outcome == AnalysisOutcome.SUCCESS
     cluster_run_1 = cluster_run_1.result
 
-    centers_1 = cluster_run_1.clusterer.cluster_centers_ if cluster_run_1.clusterer else None
+    centers_1 = (
+        cluster_run_1.clusterer.cluster_centers_ if cluster_run_1.clusterer else None
+    )
 
     cluster_run_2 = run_clustering(
         votes=loader.votes_data,
@@ -171,8 +177,12 @@ def test_run_clustering_is_reproducible(polis_convo_data):
     cluster_run_2 = cluster_run_2.result
 
     # same number of clusters
-    centers_1 = cluster_run_1.clusterer.cluster_centers_ if cluster_run_1.clusterer else []
-    centers_2 = cluster_run_2.clusterer.cluster_centers_ if cluster_run_2.clusterer else []
+    centers_1 = (
+        cluster_run_1.clusterer.cluster_centers_ if cluster_run_1.clusterer else []
+    )
+    centers_2 = (
+        cluster_run_2.clusterer.cluster_centers_ if cluster_run_2.clusterer else []
+    )
     assert len(centers_1) == len(centers_2)
     assert_array_equal(centers_1, centers_2)
 
@@ -185,11 +195,12 @@ def test_run_clustering_is_reproducible(polis_convo_data):
         cluster_run_2.participants_df.loc[
             cluster_run_2.participants_df["to_cluster"],
             ["x", "y", "cluster_id"],
-        ]
+        ],
     )
     # components/eigenvectors
     assert (
-        cluster_run_1.reducer.components_.tolist() == cluster_run_2.reducer.components_.tolist()
+        cluster_run_1.reducer.components_.tolist()
+        == cluster_run_2.reducer.components_.tolist()
     )
     # statement means
     assert cluster_run_1.reducer.mean_.tolist() == cluster_run_2.reducer.mean_.tolist()

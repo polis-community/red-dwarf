@@ -76,6 +76,7 @@ class PolisKMeans(KMeans):
 
     `sklearn.cluster.KMeans` : Original implementation with full parameter list.
     """
+
     def __init__(
         self,
         n_clusters=8,
@@ -104,15 +105,18 @@ class PolisKMeans(KMeans):
         self.init_centers = init_centers
         self.init_centers_used_ = None
 
-    def _generate_centers(self, X, x_squared_norms, n_to_generate, random_state) -> np.ndarray:
+    def _generate_centers(
+        self, X, x_squared_norms, n_to_generate, random_state
+    ) -> np.ndarray:
         if not isinstance(self._init_strategy, str):
             raise ValueError("Internal error: _strategy must be a string.")
 
         if self._init_strategy == "k-means++":
             centers, _ = kmeans_plusplus(
-                X, n_clusters=n_to_generate,
+                X,
+                n_clusters=n_to_generate,
                 random_state=random_state,
-                x_squared_norms=x_squared_norms
+                x_squared_norms=x_squared_norms,
             )
         elif self._init_strategy == "random":
             indices = random_state.choice(X.shape[0], n_to_generate, replace=False)
@@ -130,9 +134,9 @@ class PolisKMeans(KMeans):
         return centers
 
     def fit(self, X, y=None, sample_weight=None):
-        X = check_array(X, accept_sparse="csr", dtype=[np.float64, np.float32]) # type:ignore
+        X = check_array(X, accept_sparse="csr", dtype=[np.float64, np.float32])  # type:ignore
         random_state = check_random_state(self.random_state)
-        x_squared_norms = np.sum(X ** 2, axis=1)
+        x_squared_norms = np.sum(X**2, axis=1)
 
         # Determine init_centers_used_
         if self.init_centers is not None:
@@ -142,7 +146,7 @@ class PolisKMeans(KMeans):
 
             n_given = init_array.shape[0]
             if n_given > self.n_clusters:
-                init_array = init_array[:self.n_clusters]
+                init_array = init_array[: self.n_clusters]
             elif n_given < self.n_clusters:
                 needed = self.n_clusters - n_given
                 extra = self._generate_centers(X, x_squared_norms, needed, random_state)
@@ -158,7 +162,6 @@ class PolisKMeans(KMeans):
         # `polis`, etc) in our own code.
         super().set_params(init=self.init_centers_used_)
         return super().fit(X, y=y, sample_weight=sample_weight)
-
 
 
 class PolisKMeansDownsampler(BaseEstimator, TransformerMixin):
@@ -193,7 +196,7 @@ class PolisKMeansDownsampler(BaseEstimator, TransformerMixin):
         self.init_centers = init_centers
         self.kmeans_ = None
 
-    def fit(self, X, y=None) -> 'PolisKMeansDownsampler':
+    def fit(self, X, y=None) -> "PolisKMeansDownsampler":
         self.kmeans_ = PolisKMeans(
             n_clusters=self.n_clusters,
             random_state=self.random_state,
@@ -250,7 +253,7 @@ class BestPolisKMeans(BaseEstimator):
         self.best_k_ = None
         self.best_score_ = None
 
-    def fit(self, X: NDArray) -> 'BestPolisKMeans':
+    def fit(self, X: NDArray) -> "BestPolisKMeans":
         """Fit the clusterer and find optimal number of clusters using silhouette scores."""
         param_grid = {
             "n_clusters": _to_range(self.k_bounds),
@@ -272,7 +275,7 @@ class BestPolisKMeans(BaseEstimator):
 
         search.fit(X)
 
-        self.best_k_ = search.best_params_['n_clusters']
+        self.best_k_ = search.best_params_["n_clusters"]
         self.best_score_ = search.best_score_
         self.best_estimator_ = search.best_estimator_
 
@@ -281,4 +284,6 @@ class BestPolisKMeans(BaseEstimator):
     def fit_predict(self, X: NDArray, y=None, **kwargs) -> np.ndarray | None:
         """Fit the clusterer and return cluster labels."""
         self.fit(X)
-        return self.best_estimator_.labels_ if self.best_estimator_ is not None else None
+        return (
+            self.best_estimator_.labels_ if self.best_estimator_ is not None else None
+        )

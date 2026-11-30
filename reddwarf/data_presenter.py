@@ -153,7 +153,9 @@ def generate_figure(
                 print("Cannot create concave hull for less than 3 points. Skipping...")
                 continue
 
-            hull_point_indices = concave_hull.concave_hull_indexes(cluster_points, concavity=4.0)
+            hull_point_indices = concave_hull.concave_hull_indexes(
+                cluster_points, concavity=4.0
+            )
             hull_points = cluster_points[hull_point_indices]
 
             polygon = patches.Polygon(

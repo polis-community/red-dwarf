@@ -45,22 +45,29 @@ def test_calculate_kmeans_silhouette_score_discourages_singleton_clusters():
 
     assert calculate_kmeans_silhouette_score(X_to_cluster=X, labels=labels) == -1.0
 
+
 @pytest.mark.parametrize("polis_convo_data", ["small"], indirect=True)
 def test_run_kmeans_real_data_reproducible(polis_convo_data):
     fixture = polis_convo_data
 
-    expected_cluster_centers = [group["center"] for group in fixture.math_data["group-clusters"]]
+    expected_cluster_centers = [
+        group["center"] for group in fixture.math_data["group-clusters"]
+    ]
     cluster_count = len(expected_cluster_centers)
 
-    projected_participants = transform_base_clusters_to_participant_coords(fixture.math_data["base-clusters"])
-    projected_participants_df = pd.DataFrame([
-        {
-            "participant_id": item["participant_id"],
-            "x": item["xy"][0],
-            "y": item["xy"][1],
-        }
-        for item in projected_participants
-    ]).set_index("participant_id")
+    projected_participants = transform_base_clusters_to_participant_coords(
+        fixture.math_data["base-clusters"]
+    )
+    projected_participants_df = pd.DataFrame(
+        [
+            {
+                "participant_id": item["participant_id"],
+                "x": item["xy"][0],
+                "y": item["xy"][1],
+            }
+            for item in projected_participants
+        ]
+    ).set_index("participant_id")
 
     calculated_kmeans = run_kmeans(
         dataframe=projected_participants_df,
@@ -73,7 +80,10 @@ def test_run_kmeans_real_data_reproducible(polis_convo_data):
 
     # Ensure each is the same
     for i, _ in enumerate(calculated_kmeans.cluster_centers_):
-        assert calculated_kmeans.cluster_centers_.tolist()[i] == pytest.approx(expected_cluster_centers[i])
+        assert calculated_kmeans.cluster_centers_.tolist()[i] == pytest.approx(
+            expected_cluster_centers[i]
+        )
+
 
 # NOTE: "small-no-meta" fixture doesn't work because wants to find 4 clusters, whereas real data from polismath says 3.
 # This is likely due to k-smoothing holding back the k value at 3 in polismath, and we're finding the real current one.
@@ -83,27 +93,35 @@ def test_find_best_kmeans_real_data(polis_convo_data):
     MAX_GROUP_COUNT = 5
 
     # Get centers from polismath.
-    expected_centers = [group["center"] for group in fixture.math_data["group-clusters"]]
+    expected_centers = [
+        group["center"] for group in fixture.math_data["group-clusters"]
+    ]
 
-    projected_participants = transform_base_clusters_to_participant_coords(fixture.math_data["base-clusters"])
-    projected_participants_df = pd.DataFrame([
-        {
-            "participant_id": item["participant_id"],
-            "x": item["xy"][0],
-            "y": item["xy"][1],
-        }
-        for item in projected_participants
-    ]).set_index("participant_id")
+    projected_participants = transform_base_clusters_to_participant_coords(
+        fixture.math_data["base-clusters"]
+    )
+    projected_participants_df = pd.DataFrame(
+        [
+            {
+                "participant_id": item["participant_id"],
+                "x": item["xy"][0],
+                "y": item["xy"][1],
+            }
+            for item in projected_participants
+        ]
+    ).set_index("participant_id")
 
     results = find_best_kmeans(
         X_to_cluster=projected_participants_df,
         k_bounds=[2, MAX_GROUP_COUNT],
         # Pad center guesses to have enough values for testing up to max k groups.
-        init_centers=expected_centers
+        init_centers=expected_centers,
     )
-    _, _, optimal_kmeans = results # for documentation
+    _, _, optimal_kmeans = results  # for documentation
 
-    calculated_centers = optimal_kmeans.cluster_centers_.tolist() if optimal_kmeans else []
+    calculated_centers = (
+        optimal_kmeans.cluster_centers_.tolist() if optimal_kmeans else []
+    )
 
     assert len(expected_centers) == len(calculated_centers)
     for i, _ in enumerate(expected_centers):

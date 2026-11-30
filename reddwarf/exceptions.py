@@ -1,6 +1,8 @@
 class RedDwarfError(Exception):
     """Base class for other exceptions"""
+
     pass
+
 
 def try_import(name: str, extra: str | None = None):
     """

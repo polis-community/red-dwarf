@@ -5,6 +5,7 @@ Runs the Agora pipeline on fixture data and prints human-readable output
 showing representative opinions, group-aware consensus, and divisive
 statements with cross-group comparisons.
 """
+
 import sys
 
 from reddwarf.data_loader import Loader
@@ -28,11 +29,13 @@ def format_votes(na, nd, ns):
 def main():
     fixture_dir = sys.argv[1] if len(sys.argv) > 1 else "tests/fixtures/below-100-ptpts"
 
-    loader = Loader(filepaths=[
-        f"{fixture_dir}/votes.json",
-        f"{fixture_dir}/comments.json",
-        f"{fixture_dir}/conversation.json",
-    ])
+    loader = Loader(
+        filepaths=[
+            f"{fixture_dir}/votes.json",
+            f"{fixture_dir}/comments.json",
+            f"{fixture_dir}/conversation.json",
+        ]
+    )
 
     _, _, mod_out_statement_ids, meta_statement_ids = process_statements(
         statement_data=loader.comments_data
@@ -79,7 +82,9 @@ def main():
             sel = "[*]" if s.selected else "[ ]"
             direction = "agree" if s.repful_for == "agree" else "dis  "
             text = truncate(stmt_text.get(s.statement_id, "?"), 30)
-            print(f"{s.rank:>2}  {sel}  {direction}  s{s.statement_id:<3}  {s.effect_size:.4f}  {text}")
+            print(
+                f"{s.rank:>2}  {sel}  {direction}  s{s.statement_id:<3}  {s.effect_size:.4f}  {text}"
+            )
             # Cross-group comparison line
             parts = []
             for g in group_ids:
@@ -90,8 +95,16 @@ def main():
             print(f"{'':>33}{' |'.join(parts)}")
 
     # Filter mod_out from GAC for display consistency with other sections
-    active_gac_agree = [(sid, score) for sid, score in gac["agree"].items() if sid not in mod_out_statement_ids]
-    active_gac_disagree = [(sid, score) for sid, score in gac["disagree"].items() if sid not in mod_out_statement_ids]
+    active_gac_agree = [
+        (sid, score)
+        for sid, score in gac["agree"].items()
+        if sid not in mod_out_statement_ids
+    ]
+    active_gac_disagree = [
+        (sid, score)
+        for sid, score in gac["disagree"].items()
+        if sid not in mod_out_statement_ids
+    ]
 
     # Group-aware consensus (agree)
     print()
@@ -134,7 +147,9 @@ def main():
     for s in result.ranked_consensus.agree:
         sel = "[*]" if s.selected else "[ ]"
         text = truncate(stmt_text.get(s.statement_id, "?"), 30)
-        print(f"{s.rank:>2}  {sel}  s{s.statement_id:<3}  {s.effect_size:.4f}  {s.pa:.2f}  {format_votes(s.na, s.nd, s.ns)}  {s.adjusted_p_value:.4f}  {text}")
+        print(
+            f"{s.rank:>2}  {sel}  s{s.statement_id:<3}  {s.effect_size:.4f}  {s.pa:.2f}  {format_votes(s.na, s.nd, s.ns)}  {s.adjusted_p_value:.4f}  {text}"
+        )
 
     # Consensus statements (disagree)
     print()
@@ -143,13 +158,17 @@ def main():
     for s in result.ranked_consensus.disagree:
         sel = "[*]" if s.selected else "[ ]"
         text = truncate(stmt_text.get(s.statement_id, "?"), 30)
-        print(f"{s.rank:>2}  {sel}  s{s.statement_id:<3}  {s.effect_size:.4f}  {s.pd:.2f}  {format_votes(s.na, s.nd, s.ns)}  {s.adjusted_p_value:.4f}  {text}")
+        print(
+            f"{s.rank:>2}  {sel}  s{s.statement_id:<3}  {s.effect_size:.4f}  {s.pd:.2f}  {format_votes(s.na, s.nd, s.ns)}  {s.adjusted_p_value:.4f}  {text}"
+        )
 
     # Divisive statements
     print()
     print("=== DIVISIVE STATEMENTS ===")
     # Compute divergence: max absolute difference in pa across any pair of groups
-    statement_ids = [sid for sid in result.statements_df.index if sid not in mod_out_statement_ids]
+    statement_ids = [
+        sid for sid in result.statements_df.index if sid not in mod_out_statement_ids
+    ]
     divergences = []
     for sid in statement_ids:
         pa_values = [stats.loc[(g, sid), "pa"] for g in group_ids]
@@ -190,8 +209,14 @@ def main():
     print()
     print("--- Repness ---")
     for gid in group_ids:
-        polis_stmts = [fmt_stmt(s["tid"], s["repful-for"]) for s in polis_repness.get(gid, [])]
-        agora_stmts = [fmt_stmt(s.statement_id, s.repful_for) for s in result.ranked_repness[gid] if s.selected]
+        polis_stmts = [
+            fmt_stmt(s["tid"], s["repful-for"]) for s in polis_repness.get(gid, [])
+        ]
+        agora_stmts = [
+            fmt_stmt(s.statement_id, s.repful_for)
+            for s in result.ranked_repness[gid]
+            if s.selected
+        ]
         polis_str = " ".join(polis_stmts) if polis_stmts else "(none)"
         agora_str = " ".join(agora_stmts) if agora_stmts else "(none)"
         print(f"Group {gid}:")
@@ -201,16 +226,26 @@ def main():
     print()
     print("--- Consensus (agree) ---")
     polis_agree = [f"s{s['tid']}" for s in polis_consensus["agree"]]
-    agora_agree = [f"s{s.statement_id}" for s in result.ranked_consensus.agree if s.selected]
+    agora_agree = [
+        f"s{s.statement_id}" for s in result.ranked_consensus.agree if s.selected
+    ]
     print(f"  Polis (pick_max=5): {' '.join(polis_agree) if polis_agree else '(none)'}")
-    print(f"  Agora (BH fdr=0.10): {' '.join(agora_agree) if agora_agree else '(none)'}")
+    print(
+        f"  Agora (BH fdr=0.10): {' '.join(agora_agree) if agora_agree else '(none)'}"
+    )
 
     print()
     print("--- Consensus (disagree) ---")
     polis_disagree = [f"s{s['tid']}" for s in polis_consensus["disagree"]]
-    agora_disagree = [f"s{s.statement_id}" for s in result.ranked_consensus.disagree if s.selected]
-    print(f"  Polis (pick_max=5): {' '.join(polis_disagree) if polis_disagree else '(none)'}")
-    print(f"  Agora (BH fdr=0.10): {' '.join(agora_disagree) if agora_disagree else '(none)'}")
+    agora_disagree = [
+        f"s{s.statement_id}" for s in result.ranked_consensus.disagree if s.selected
+    ]
+    print(
+        f"  Polis (pick_max=5): {' '.join(polis_disagree) if polis_disagree else '(none)'}"
+    )
+    print(
+        f"  Agora (BH fdr=0.10): {' '.join(agora_disagree) if agora_disagree else '(none)'}"
+    )
 
 
 if __name__ == "__main__":

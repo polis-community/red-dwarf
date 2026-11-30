@@ -17,64 +17,68 @@ class VoteEnum(IntEnum):
     PASS = 0
     DISAGREE = -1
 
+
 class ModeratedEnum(IntEnum):
     APPROVED = 1
     UNMODERATED = 0
     REJECTED = -1
 
+
 IncrementingId: TypeAlias = NonNegativeInt
 
+
 class Vote(BaseModel):
-    @field_serializer('modified')
+    @field_serializer("modified")
     def serialize_modified(self, modified: datetime, _info):
         return modified.timestamp() * 1000
 
     participant_id: IncrementingId = Field(
-        validation_alias=AliasChoices('participant_id', 'pid', 'voter-id'),
+        validation_alias=AliasChoices("participant_id", "pid", "voter-id"),
         serialization_alias="participant_id",
     )
     statement_id: IncrementingId = Field(
-        validation_alias=AliasChoices('statement_id', 'tid', 'comment-id'),
+        validation_alias=AliasChoices("statement_id", "tid", "comment-id"),
     )
     vote: VoteEnum
     weight_x_32767: int | None = None
     modified: datetime = Field(
-        validation_alias=AliasChoices('modified', 'timestamp'),
+        validation_alias=AliasChoices("modified", "timestamp"),
         serialization_alias="modified",
     )
     conversation_id: str | None = None
     datetime: str | None = Field(default=None, exclude=True)
 
+
 class Statement(BaseModel):
     txt: str = Field(
-        validation_alias=AliasChoices('txt', 'comment-body'),
+        validation_alias=AliasChoices("txt", "comment-body"),
     )
     statement_id: IncrementingId = Field(
-        validation_alias=AliasChoices('statement_id', 'tid', 'comment-id'),
+        validation_alias=AliasChoices("statement_id", "tid", "comment-id"),
     )
     created: datetime = Field(
-        validation_alias=AliasChoices('timestamp', 'created'),
+        validation_alias=AliasChoices("timestamp", "created"),
     )
     tweet_id: int | None = None
     quote_src_url: str | None = None
     is_seed: bool | None = Field(
         default=None,
-        validation_alias=AliasChoices('is_seed', 'is-seed'),
+        validation_alias=AliasChoices("is_seed", "is-seed"),
     )
     is_meta: bool | None = Field(
         default=None,
-        validation_alias=AliasChoices('is_meta', 'is-meta'),
+        validation_alias=AliasChoices("is_meta", "is-meta"),
     )
     lang: str | None = None
     participant_id: IncrementingId = Field(
-        validation_alias=AliasChoices('participant_id', 'pid', 'author-id'),
+        validation_alias=AliasChoices("participant_id", "pid", "author-id"),
         serialization_alias="participant_id",
     )
     velocity: Literal[1] | None = None
     # Public API responses can omit moderation metadata; absence is not approval.
     moderated: ModeratedEnum | None = Field(
         default=None,
-        validation_alias=AliasChoices('moderated', 'mod'),
+        validation_alias=AliasChoices("moderated", "mod"),
     )
 
     @field_validator("moderated", mode="before")
@@ -85,11 +89,11 @@ class Statement(BaseModel):
 
     active: bool | None = None
     agree_count: NonNegativeInt | None = Field(
-        validation_alias=AliasChoices('agree_count', 'agrees'),
+        validation_alias=AliasChoices("agree_count", "agrees"),
         default=None,
     )
     disagree_count: NonNegativeInt | None = Field(
-        validation_alias=AliasChoices('disagree_count', 'disagrees'),
+        validation_alias=AliasChoices("disagree_count", "disagrees"),
         default=None,
     )
     pass_count: NonNegativeInt | None = None

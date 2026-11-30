@@ -25,11 +25,12 @@ class PatchedPipeline(Pipeline):
         - Steps must support attribute assignment (`__dict__`) to receive the reference.
         - `_parent_pipeline` is injected once during initialization.
     """
+
     def __init__(self, steps, **kwargs):
         super().__init__(steps, **kwargs)
         self._patch_steps()
 
     def _patch_steps(self):
         for _, step in self.steps:
-            if hasattr(step, '__dict__'):
+            if hasattr(step, "__dict__"):
                 step._parent_pipeline = self

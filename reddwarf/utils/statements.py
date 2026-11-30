@@ -32,10 +32,11 @@ def process_statements(
     mod_out_statement_ids = []
     meta_statement_ids = []
 
-    statements_df = (pd.DataFrame
+    statements_df = (
+        pd.DataFrame
         # TODO: See if both "moderated" and "mod" can end up in here. BUG?
         .from_records(statement_data)
-        .set_index('statement_id')
+        .set_index("statement_id")
         .sort_index()
     )
 
@@ -50,15 +51,15 @@ def process_statements(
         )
 
     if polis_backward_compat:
-        mod_in_types =  [ ModeratedEnum.APPROVED ]
-        mod_out_types = [ ModeratedEnum.REJECTED ]
+        mod_in_types = [ModeratedEnum.APPROVED]
+        mod_out_types = [ModeratedEnum.REJECTED]
     else:
         if is_strict_moderation:
-            mod_in_types =  [ ModeratedEnum.APPROVED ]
-            mod_out_types = [ ModeratedEnum.REJECTED, ModeratedEnum.UNMODERATED ]
+            mod_in_types = [ModeratedEnum.APPROVED]
+            mod_out_types = [ModeratedEnum.REJECTED, ModeratedEnum.UNMODERATED]
         else:
-            mod_in_types =  [ ModeratedEnum.APPROVED, ModeratedEnum.UNMODERATED ]
-            mod_out_types = [ ModeratedEnum.REJECTED ]
+            mod_in_types = [ModeratedEnum.APPROVED, ModeratedEnum.UNMODERATED]
+            mod_out_types = [ModeratedEnum.REJECTED]
 
     for i, row in statements_df.iterrows():
         # TODO: Why does is_meta make a statement mod-in? I'd assume it would exlude from mod-in.
@@ -66,17 +67,22 @@ def process_statements(
         # customization of viz, but seem to never actually be used in front-end.
         # Note: mod-in doesn't seem to be actually used in the front-end, so a bug here wouldn't matter.
         # Ref: https://github.com/compdemocracy/polis/blob/6d04f4d144adf9640fe49b8fbaac38943dc11b9a/math/src/polismath/math/conversation.clj#L825-L842
-        if row['is_meta'] or row['moderated'] in mod_in_types:
+        if row["is_meta"] or row["moderated"] in mod_in_types:
             mod_in_statement_ids.append(i)
 
         # May be used in the frontend.
         # In polismath, we only use mod-out to calculate repness, but it's acknowledged that it should react to strict moderation.
         # See: https://github.com/compdemocracy/polis/blob/6d04f4d144adf9640fe49b8fbaac38943dc11b9a/math/src/polismath/math/conversation.clj#L669
-        if row['is_meta'] or row['moderated'] in mod_out_types:
+        if row["is_meta"] or row["moderated"] in mod_out_types:
             mod_out_statement_ids.append(i)
 
         # Ref: https://github.com/compdemocracy/polis/blob/6d04f4d144adf9640fe49b8fbaac38943dc11b9a/math/src/polismath/math/conversation.clj#L843-L850
-        if row['is_meta']:
+        if row["is_meta"]:
             meta_statement_ids.append(i)
 
-    return statements_df, mod_in_statement_ids, mod_out_statement_ids, meta_statement_ids
+    return (
+        statements_df,
+        mod_in_statement_ids,
+        mod_out_statement_ids,
+        meta_statement_ids,
+    )

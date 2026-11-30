@@ -3,7 +3,9 @@ import pytest
 from reddwarf.data_loader import Loader
 
 
-def test_csv_metadata_supplement_preserves_moderation_and_hidden_statements(monkeypatch):
+def test_csv_metadata_supplement_preserves_moderation_and_hidden_statements(
+    monkeypatch,
+):
     loader = Loader()
     loader.report_id = "test-report"
     loader.conversation_id = "test-conversation"

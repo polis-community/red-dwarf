@@ -7,6 +7,7 @@ from sklearn.datasets import make_blobs
 
 realimport = builtins.__import__
 
+
 def _fake_import(name, globals=None, locals=None, fromlist=(), level=0):
     OPTIONAL_MODULE_NAMES = ["hdbscan", "pacmap", "concave_hull", "matplotlib"]
 
@@ -26,6 +27,7 @@ def test_missing_extras_pca_works(monkeypatch):
 
         get_reducer(reducer="pca")
 
+
 def test_missing_extras_kmeans_works(monkeypatch):
     # Ensure clean re-import
     sys.modules.pop("reddwarf.utils.clusterer.base", None)
@@ -41,7 +43,9 @@ def test_missing_extras_kmeans_works(monkeypatch):
             clusterer="kmeans",
         )
 
+
 # Test dynamic/runtime import of alternative algorithm modules.
+
 
 def test_missing_extras_hdbscan_fails(monkeypatch):
     with monkeypatch.context() as mp:
@@ -59,6 +63,7 @@ def test_missing_extras_hdbscan_fails(monkeypatch):
         assert "Missing optional dependency 'hdbscan'" in str(exc_info.value)
         assert "pip install red-dwarf[alt-algos]" in str(exc_info.value)
 
+
 def test_missing_extras_pacmap_fails(monkeypatch):
     with monkeypatch.context() as mp:
         # Patch __import__ only within this block
@@ -70,6 +75,7 @@ def test_missing_extras_pacmap_fails(monkeypatch):
 
         assert "Missing optional dependency 'pacmap'" in str(exc_info.value)
         assert "pip install red-dwarf[alt-algos]" in str(exc_info.value)
+
 
 def test_missing_extras_localmap_fails(monkeypatch):
     with monkeypatch.context() as mp:
@@ -83,11 +89,14 @@ def test_missing_extras_localmap_fails(monkeypatch):
         assert "Missing optional dependency 'pacmap'" in str(exc_info.value)
         assert "pip install red-dwarf[alt-algos]" in str(exc_info.value)
 
+
 # Test static import of matplotlib
+
 
 def test_missing_extras_data_presenter_fails(monkeypatch):
     # Ensure clean re-import
     import reddwarf.data_presenter
+
     sys.modules.pop("reddwarf.data_presenter", None)
 
     with monkeypatch.context() as mp:

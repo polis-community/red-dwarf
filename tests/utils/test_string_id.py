@@ -23,7 +23,7 @@ from tests.helpers import get_grouped_statement_ids
 @pytest.mark.parametrize(
     "polis_convo_data", ["small-no-meta", "small-with-meta"], indirect=True
 )
-def test_basic_pipeline_execution_with_string_ids(reducer,polis_convo_data):
+def test_basic_pipeline_execution_with_string_ids(reducer, polis_convo_data):
     """Test that run_pipeline supports string statement and participant id's and outputs expected data"""
     fixture = polis_convo_data
 
@@ -36,22 +36,24 @@ def test_basic_pipeline_execution_with_string_ids(reducer,polis_convo_data):
 
     # preprocessed clustering run_pipeine
     preprocessed_clustering_result = run_pipeline(
-       votes = preprocessed_vote_data,
-       reducer=reducer
+        votes=preprocessed_vote_data, reducer=reducer
     )
     assert preprocessed_clustering_result.outcome == AnalysisOutcome.SUCCESS
     preprocessed_clustering_result = preprocessed_clustering_result.result
 
     # Get preprocessed vote dict
-    preprocessed_vote_matrix = preprocessed_clustering_result.raw_vote_matrix.count(axis="columns").to_dict()
+    preprocessed_vote_matrix = preprocessed_clustering_result.raw_vote_matrix.count(
+        axis="columns"
+    ).to_dict()
 
     # Expected values from preprocessed fixture
     preprocessed_mathdata_results = fixture.math_data["user-vote-counts"]
-    preprocessed_mathdata_results = {str(k):v for k,v in preprocessed_mathdata_results.items()}
+    preprocessed_mathdata_results = {
+        str(k): v for k, v in preprocessed_mathdata_results.items()
+    }
 
     print(f"preprocessed_mathdata_results:{preprocessed_mathdata_results}\n")
     assert preprocessed_vote_matrix == preprocessed_mathdata_results
-
 
 
 # This test is the longest running path  to ensure that underline functions utilizing statement_id can handle string IDs for statements and participants
@@ -74,7 +76,7 @@ def test_run_pipeline_with_string_statement_ids(polis_convo_data):
         ],
     )
 
-    math_data = {str(k):v for k,v in flipped_math_data.items()}
+    math_data = {str(k): v for k, v in flipped_math_data.items()}
 
     force_group_count = len(math_data["group-clusters"])
 
@@ -111,7 +113,7 @@ def test_run_pipeline_with_string_statement_ids(polis_convo_data):
     )
     assert result.outcome == AnalysisOutcome.SUCCESS
     result = result.result
-    
+
     calculated = helpers.simulate_api_response(
         result.statements_df["group-aware-consensus"].items()
     )
@@ -128,10 +130,14 @@ def test_run_pipeline_with_string_statement_ids(polis_convo_data):
 
     # Check projected participants
     # Ensure we have as many expected coords as calculated coords.
-    clustered_participants_df = result.participants_df.loc[result.participants_df["to_cluster"], :]
+    clustered_participants_df = result.participants_df.loc[
+        result.participants_df["to_cluster"], :
+    ]
     assert len(clustered_participants_df.index) == len(expected_projected_ptpts)
 
-    processed_expected_projected_ptpts = helpers.convert_ids_to_strings(expected_projected_ptpts)
+    processed_expected_projected_ptpts = helpers.convert_ids_to_strings(
+        expected_projected_ptpts
+    )
 
     for projection in processed_expected_projected_ptpts:
         # print(f"Checking projection for participant {projection['participant_id']}")
@@ -144,7 +150,9 @@ def test_run_pipeline_with_string_statement_ids(polis_convo_data):
 
     # Check that the cluster labels all match when K is forced to match.
     _, expected_cluster_labels = extract_data_from_polismath(math_data)
-    clustered_participants_df = result.participants_df.loc[result.participants_df["to_cluster"], :]
+    clustered_participants_df = result.participants_df.loc[
+        result.participants_df["to_cluster"], :
+    ]
     calculated_cluster_labels = clustered_participants_df["cluster_id"].values
     assert_array_equal(calculated_cluster_labels, expected_cluster_labels)  # type:ignore
 
@@ -168,7 +176,7 @@ def test_run_pipeline_with_string_statement_ids(polis_convo_data):
     expected = math_data["consensus"]
     calculated = result.consensus
     assert_dict_equal(expected, calculated)
-    
+
 
 # This test is as copy of test_run_clustering_is_reproducible
 @pytest.mark.parametrize("polis_convo_data", ["small-no-meta"], indirect=True)
@@ -195,7 +203,9 @@ def test_clustering_reproducibility_with_string_ids(polis_convo_data):
     assert cluster_run_1.outcome == AnalysisOutcome.SUCCESS
     cluster_run_1 = cluster_run_1.result
 
-    centers_1 = cluster_run_1.clusterer.cluster_centers_ if cluster_run_1.clusterer else None
+    centers_1 = (
+        cluster_run_1.clusterer.cluster_centers_ if cluster_run_1.clusterer else None
+    )
 
     cluster_run_2 = run_clustering(
         votes=loader.votes_data,
@@ -205,8 +215,12 @@ def test_clustering_reproducibility_with_string_ids(polis_convo_data):
     assert cluster_run_2.outcome == AnalysisOutcome.SUCCESS
     cluster_run_2 = cluster_run_2.result
 
-    centers_1 = cluster_run_1.clusterer.cluster_centers_ if cluster_run_1.clusterer else []
-    centers_2 = cluster_run_2.clusterer.cluster_centers_ if cluster_run_2.clusterer else []
+    centers_1 = (
+        cluster_run_1.clusterer.cluster_centers_ if cluster_run_1.clusterer else []
+    )
+    centers_2 = (
+        cluster_run_2.clusterer.cluster_centers_ if cluster_run_2.clusterer else []
+    )
     assert len(centers_1) == len(centers_2)
     assert_array_equal(centers_1, centers_2)
 
@@ -218,10 +232,11 @@ def test_clustering_reproducibility_with_string_ids(polis_convo_data):
         cluster_run_2.participants_df.loc[
             cluster_run_2.participants_df["to_cluster"],
             ["x", "y", "cluster_id"],
-        ]
+        ],
     )
     assert (
-        cluster_run_1.reducer.components_.tolist() == cluster_run_2.reducer.components_.tolist()
+        cluster_run_1.reducer.components_.tolist()
+        == cluster_run_2.reducer.components_.tolist()
     )
     assert cluster_run_1.reducer.mean_.tolist() == cluster_run_2.reducer.mean_.tolist()
 
@@ -246,12 +261,13 @@ def test_representative_statement_selection_with_string_ids(polis_convo_data):
 
     calculated_repness: PolisRepness = polis_repness
     expected_repness: PolisRepness = fixture.math_data["repness"]
-    
+
     # Compare the selected statements calculated from those generated by polismath.
     calculated_grounded_statement_ids = get_grouped_statement_ids(calculated_repness)
     expected_grounded_statement_ids = get_grouped_statement_ids(expected_repness)
 
-    assert  calculated_grounded_statement_ids == expected_grounded_statement_ids
+    assert calculated_grounded_statement_ids == expected_grounded_statement_ids
+
 
 # This test is a copy of test_calculate_comment_statistics_dataframes_grouped_stats_df_real_data
 @pytest.mark.parametrize(
@@ -286,12 +302,11 @@ def test_calculate_comment_statistics_dataframes_grouped_stats_df_real_data(
                 for k, v in key_map.items()
             }
 
-
-
             assert actual["prob"] == pytest.approx(expected_prob)
             assert actual["prob_test"] == pytest.approx(expected_prob_test)
             assert actual["repness"] == pytest.approx(expected_repr)
             assert actual["repness_test"] == pytest.approx(expected_repr_test)
+
 
 # Helper function to process participant IDs used in test_representative_statement_selection_with_string_ids
 def setup_test_str(fixture):
@@ -304,13 +319,13 @@ def setup_test_str(fixture):
     )
     VOTES = loader.votes_data
 
-    processed_votes = helpers.convert_ids_to_strings(VOTES)    
+    processed_votes = helpers.convert_ids_to_strings(VOTES)
 
     raw_vote_matrix = matrix.generate_raw_matrix(votes=processed_votes)
 
     # preprend "p" str to index in order to match converted string id
-    raw_vote_matrix.index = raw_vote_matrix.index.map("p{}".format) 
-   
+    raw_vote_matrix.index = raw_vote_matrix.index.map("p{}".format)
+
     all_clustered_participant_ids, cluster_labels = (
         polismath.extract_data_from_polismath(fixture.math_data)
     )

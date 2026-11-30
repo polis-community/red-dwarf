@@ -79,7 +79,12 @@ def run_reducer(
                 [
                     ("capture", SparsityAwareCapturer()),
                     ("impute", SimpleImputer(missing_values=np.nan, strategy="mean")),
-                    ("reduce", get_reducer(reducer, n_components=n_components, **reducer_kwargs)),
+                    (
+                        "reduce",
+                        get_reducer(
+                            reducer, n_components=n_components, **reducer_kwargs
+                        ),
+                    ),
                     ("scale", SparsityAwareScaler(capture_step="capture")),
                 ]
             )
@@ -87,7 +92,12 @@ def run_reducer(
             pipeline = PatchedPipeline(
                 [
                     ("impute", SimpleImputer(missing_values=np.nan, strategy="mean")),
-                    ("reduce", get_reducer(reducer, n_components=n_components, **reducer_kwargs)),
+                    (
+                        "reduce",
+                        get_reducer(
+                            reducer, n_components=n_components, **reducer_kwargs
+                        ),
+                    ),
                 ]
             )
 
