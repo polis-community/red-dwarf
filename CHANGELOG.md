@@ -20,8 +20,20 @@
   upstream's best-agree, direction-tie, and no-directional-vote fallback quirks.
   These legacy quirks remain unchanged; Agora's selection and consensus
   algorithms are not modified.
+- Correct `PolisRepnessStatement`, `PolisConsensusStatement`, and the consensus
+  result types to use the kebab-case keys (`n-success`, `repful-for`, ...) that
+  the data actually carries, matching Polis output.
+- Skip silhouette scoring when a clusterer has no labels, and only plot initial
+  center guesses for k-means clusterers.
 
 ### Changes
+
+- Type-check the `reddwarf` package with [ty](https://docs.astral.sh/ty/) via
+  `make typecheck`, enforced in CI.
+- Split `format_comment_stats()` into typed `format_repness_stats()` and
+  `format_consensus_stats()` helpers. `format_comment_stats()` still dispatches.
+- `ConsensusStatement` and `ConsensusResult` in `reddwarf.utils.consensus` are now
+  aliases of `PolisConsensusStatement` and `PolisConsensus`.
 
 - Return typed insufficient-data outcomes when projected participants cannot form
   the requested k-means groups. Candidate batches reuse PCA and preserve feasible

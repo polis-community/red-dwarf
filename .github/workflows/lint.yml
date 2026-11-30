@@ -20,3 +20,33 @@ jobs:
       - uses: astral-sh/ruff-action@v3
         with:
           args: "format --check --diff"
+
+  ty:
+    name: Type check (ty)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          # Oldest supported version, matching `requires-python`.
+          python-version: "3.10"
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          version: "latest"
+          # As a library, we're not version-controlling uv.lock, so need pyproject.toml check.
+          cache-dependency-glob: |
+            **/pyproject.toml
+          cache-suffix: ty
+
+      # ty resolves third-party types (pandas, sklearn, etc.) from the installed packages.
+      - name: Create virtual environment
+        run: make venv
+
+      - name: Install dependencies
+        run: make install-dev
+
+      - name: Type check with ty
+        run: make typecheck
