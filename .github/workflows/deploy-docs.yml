@@ -28,17 +28,18 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Python 3.10
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
           python-version: "3.10"
 
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
-          # Enable cache, except when manually triggered and explicitly disabled.
-          enable-cache: ${{ github.event_name != 'workflow_dispatch' || inputs.enableCache }}
+          # "auto" caches, except on events where setup-uv skips it to avoid cache
+          # poisoning (e.g. workflow_run). Manual runs can also opt out.
+          enable-cache: ${{ github.event_name == 'workflow_dispatch' && !inputs.enableCache && 'false' || 'auto' }}
           version: "latest"
           # As a library, we're not version-controlling uv.lock, so need pyproject.toml check.
           # See: https://github.com/astral-sh/setup-uv/issues/261#issue-2818259989
@@ -57,7 +58,7 @@ jobs:
         run: make docs-build
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./site
 
@@ -84,4 +85,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4 # or specific "vX.X.X" version tag for this action
+        uses: actions/deploy-pages@v5

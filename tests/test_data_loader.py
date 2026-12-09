@@ -2,12 +2,15 @@ import pytest
 
 from reddwarf.data_loader import Loader
 from tests import helpers
-from tests.fixtures import polis_convo_data
 
 # 3 groups, 28 ptpts (24 grouped), 63 statements.
 # See: https://pol.is/report/r5hr48j8y8mpcffk7crmk
 SMALL_CONVO_ID = "9knpdktubt"
 SMALL_CONVO_REPORT_ID = "r5hr48j8y8mpcffk7crmk"
+
+# HTTP requests replay from tests/cassettes/polis_api.yaml.
+# Re-record with `make test-record`; check against live Polis with `make test-live`.
+pytestmark = pytest.mark.vcr
 
 
 def test_load_data_from_api_conversation():
@@ -253,15 +256,18 @@ def test_load_data_from_unknown_data_source():
 
 
 def test_load_data_from_csv_export_comments():
-    loader = Loader(report_id=SMALL_CONVO_REPORT_ID, data_source="csv_export")
+    with pytest.warns(UserWarning, match="CSV import is missing is_meta"):
+        loader = Loader(report_id=SMALL_CONVO_REPORT_ID, data_source="csv_export")
     assert len(loader.comments_data) > 0
 
 
+@pytest.mark.filterwarnings("ignore:CSV import is missing is_meta:UserWarning")
 def test_load_data_from_csv_export_votes():
     loader = Loader(report_id=SMALL_CONVO_REPORT_ID, data_source="csv_export")
     assert len(loader.votes_data) > 0
 
 
+@pytest.mark.filterwarnings("ignore:CSV import is missing is_meta:UserWarning")
 def test_load_data_from_api_matches_csv_export():
     api_loader = Loader(report_id=SMALL_CONVO_REPORT_ID, data_source="api")
     csv_loader = Loader(report_id=SMALL_CONVO_REPORT_ID, data_source="csv_export")
@@ -279,6 +285,7 @@ def test_load_data_from_api_matches_csv_export():
     assert len(api_loader.votes_data) == len(csv_loader.votes_data)
 
 
+@pytest.mark.filterwarnings("ignore:CSV import is missing is_meta:UserWarning")
 def test_track_skipped():
     # Should not be dups via API
     api_loader = Loader(report_id=SMALL_CONVO_REPORT_ID, data_source="api")

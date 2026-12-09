@@ -24,23 +24,24 @@ jobs:
         # See: https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json
         python-version:
           - "3.10"
+          - "3.11"
+          - "3.12"
           - "3.13"
-          # TODO: Figure out pydantic bug with created/modified fields.
-          # - "3.14"
+          - "3.14"
+          - "3.15"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-          # For v3.14
-          allow-prereleases: true
 
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
-          # Enable cache, except when manually triggered and explicitly disabled.
-          enable-cache: ${{ github.event_name != 'workflow_dispatch' || inputs.enableCache }}
+          # "auto" caches, except on events where setup-uv skips it to avoid cache
+          # poisoning (e.g. workflow_run). Manual runs can also opt out.
+          enable-cache: ${{ github.event_name == 'workflow_dispatch' && !inputs.enableCache && 'false' || 'auto' }}
           version: "latest"
           # As a library, we're not version-controlling uv.lock, so need pyproject.toml check.
           # See: https://github.com/astral-sh/setup-uv/issues/261#issue-2818259989
@@ -64,3 +65,31 @@ jobs:
 
       - name: Test notebooks
         run: make test-nb
+
+  test-lowest:
+    # Install every direct dependency at the minimum version pyproject.toml
+    # allows, to check those floors are true.
+    name: Test (lowest dependency versions)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: "3.10"
+          cache-dependency-glob: |
+            **/pyproject.toml
+          cache-suffix: lowest
+
+      - name: Install lowest direct dependencies
+        run: |
+          uv venv
+          # pandas 1.5 and older scikit-learn were built for numpy 1.x and crash
+          # alongside numpy 2, which nothing prevents. See TODO.md.
+          echo "numpy<2" > constraints.txt
+          uv pip install --resolution lowest-direct --constraint constraints.txt --editable ".[all,dev]"
+
+      - name: Test with pytest
+        # Old dependencies emit deprecation warnings against newer transitive
+        # ones. They aren't ours to fix, so report rather than fail on them.
+        run: uv run --no-sync pytest -W default

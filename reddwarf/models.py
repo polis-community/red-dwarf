@@ -1,4 +1,7 @@
-from datetime import datetime
+# Imported as a module: Vote and Statement have a field named `datetime`, which
+# shadows a bare `datetime` type in their annotations under Python 3.14's lazy
+# annotation evaluation (PEP 649).
+import datetime as dt
 from enum import IntEnum
 from typing import Literal, TypeAlias
 
@@ -29,7 +32,7 @@ IncrementingId: TypeAlias = NonNegativeInt
 
 class Vote(BaseModel):
     @field_serializer("modified")
-    def serialize_modified(self, modified: datetime, _info):
+    def serialize_modified(self, modified: dt.datetime, _info):
         return modified.timestamp() * 1000
 
     participant_id: IncrementingId = Field(
@@ -41,7 +44,7 @@ class Vote(BaseModel):
     )
     vote: VoteEnum
     weight_x_32767: int | None = None
-    modified: datetime = Field(
+    modified: dt.datetime = Field(
         validation_alias=AliasChoices("modified", "timestamp"),
         serialization_alias="modified",
     )
@@ -56,7 +59,7 @@ class Statement(BaseModel):
     statement_id: IncrementingId = Field(
         validation_alias=AliasChoices("statement_id", "tid", "comment-id"),
     )
-    created: datetime = Field(
+    created: dt.datetime = Field(
         validation_alias=AliasChoices("timestamp", "created"),
     )
     tweet_id: int | None = None

@@ -19,7 +19,9 @@ make lint            # Check linting + formatting (ruff)
 make typecheck       # Type-check reddwarf/ and tests/ (ty)
 make format          # Auto-fix lint + format (ruff)
 make docs-serve      # Serve MkDocs locally (localhost:8000)
-make clear-test-cache  # Clear HTTP request cache from tests
+make test-record     # Re-record HTTP cassettes from live Polis
+make test-live       # Run network tests against live Polis instead of cassettes
+make clear-test-cache  # Clear the Loader's local HTTP cache (test_cache.sqlite)
 ```
 
 Run a single test:
@@ -58,7 +60,11 @@ Key modules:
 Tests use real Polis API data fixtures in `tests/fixtures/`. The test suite includes:
 - Unit tests in `tests/`
 - Notebook execution tests via nbmake
-- HTTP responses are cached to avoid hitting APIs during tests
+- Shared fixtures (e.g. `polis_convo_data`) live in `tests/conftest.py`; don't import them
+- Tests can't reach the network (`--block-network`). Tests that load from the Polis API
+  are marked `@pytest.mark.vcr` and replay from `tests/cassettes/polis_api.yaml`
+- Warnings are errors. Mark expected warnings per-test with
+  `@pytest.mark.filterwarnings("ignore:...")`
 
 ## Optional Dependency Groups
 

@@ -1,0 +1,37 @@
+name: "Live Polis API Tests"
+
+# Unit tests replay Polis responses from tests/cassettes/. This job runs the
+# same tests against live Polis, to catch upstream API changes the cassette
+# can't. If it fails, check the change and re-record with `make test-record`.
+on:
+  schedule:
+    # Mondays, 06:00 UTC.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  test-live:
+    name: Test against live Polis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "latest"
+          cache-dependency-glob: |
+            **/pyproject.toml
+          cache-suffix: test-live
+
+      - name: Create virtual environment
+        run: make venv
+
+      - name: Install dependencies
+        run: make install-dev
+
+      - name: Run network tests against live Polis
+        run: make test-live

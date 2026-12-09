@@ -4,8 +4,6 @@ import pytest
 
 from reddwarf.data_loader import Loader
 from reddwarf.utils import matrix, polismath, stats
-from tests import helpers
-from tests.fixtures import polis_convo_data
 
 
 def test_importance_metric_no_votes():
@@ -627,3 +625,41 @@ def test_consensus_standard_representativeness_uses_laplace():
     # Representativeness probabilities (P_v_g_c) and ratios (R_v_g_c) should be identical
     np.testing.assert_array_equal(P_v_g_c_standard, P_v_g_c_legacy)
     np.testing.assert_array_equal(R_v_g_c_standard, R_v_g_c_legacy)
+
+
+# z-scores either side of the one-tailed 90% critical value (~1.28).
+SIG, NOT_SIG = 3.0, 0.5
+
+
+@pytest.mark.parametrize(
+    "row, expected",
+    [
+        # Consensus rows (no rat/rdt): compare pat vs pdt.
+        ({"pat": 2.0, "pdt": 1.0}, "agree"),
+        ({"pat": 1.0, "pdt": 2.0}, "disagree"),
+        ({"pat": 1.0, "pdt": 1.0}, "disagree"),
+        # Group-repness rows: significance decides.
+        ({"pat": SIG, "rat": SIG, "pdt": NOT_SIG, "rdt": NOT_SIG}, "agree"),
+        ({"pat": NOT_SIG, "rat": NOT_SIG, "pdt": SIG, "rdt": SIG}, "disagree"),
+        # Both significant: stronger combined z-score wins, ties go to agree.
+        ({"pat": SIG, "rat": SIG + 1, "pdt": SIG, "rdt": SIG}, "agree"),
+        ({"pat": SIG, "rat": SIG, "pdt": SIG, "rdt": SIG + 1}, "disagree"),
+        ({"pat": SIG, "rat": SIG, "pdt": SIG, "rdt": SIG}, "agree"),
+        # Neither significant: fall back to rat vs rdt.
+        ({"pat": NOT_SIG, "rat": 1.0, "pdt": NOT_SIG, "rdt": 0.0}, "agree"),
+        ({"pat": NOT_SIG, "rat": 0.0, "pdt": NOT_SIG, "rdt": 1.0}, "disagree"),
+        # Significance needs both pat and rat (or pdt and rdt) to pass.
+        ({"pat": SIG, "rat": NOT_SIG, "pdt": NOT_SIG, "rdt": 1.0}, "disagree"),
+    ],
+)
+def test_get_statement_repful_for(row, expected):
+    assert stats.get_statement_repful_for(pd.Series(row)) == expected
+
+
+def test_get_statement_repful_for_respects_confidence():
+    # rat=1.5 clears 90% (~1.28) but not 95% (~1.64); disagree clears both.
+    row = pd.Series({"pat": 5.0, "rat": 1.5, "pdt": 1.7, "rdt": 1.7})
+    # At 90% both sides are significant, and agree is stronger (6.5 vs 3.4).
+    assert stats.get_statement_repful_for(row, confidence=0.90) == "agree"
+    # At 95% only disagree is significant.
+    assert stats.get_statement_repful_for(row, confidence=0.95) == "disagree"

@@ -4,16 +4,27 @@ version = "0.4.0"
 description = "A DIMensional REDuction library for reproducing and experimenting with Polis-like data pipelines."
 readme = "README.md"
 requires-python = ">=3.10"
+# Keep in sync with the test matrix in .github/workflows/test.yml.
+# These drive the Python versions badge in the README.
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
 dependencies = [
     # Core dependencies
     "pandas>=1.5.0",
-    "scikit-learn>=1.1.0",
+    "scikit-learn>=1.5.0",  # 1.1 lacked n_init="auto"; 1.4 flips PCA signs vs 1.5+. See TODO.md.
 
     # Data loader
-    "pydantic>=1.10.0",
+    "pydantic>=2.0",  # Models use v2 APIs (AliasChoices, field_serializer).
     "requests>=2.28.0",
     "requests-cache>=1.3.2",
-    "requests-ratelimiter>=0.4.0",
+    "requests-ratelimiter>=0.4.1",  # 0.4.0 allows incompatible pyrate-limiter 3.
     "fake-useragent>=1.4.0",
 ]
 
@@ -36,6 +47,9 @@ alt-algos = [
     # See: https://github.com/numba/llvmlite/issues/1389#issuecomment-3763361889
     # See: https://github.com/numba/llvmlite/issues/1357#issuecomment-3737290830
     "numba<0.63.0; platform_machine == 'x86_64' and sys_platform == 'darwin' and python_version < '3.14'",
+    # 0.63 is the first numba for Python 3.14. Without this floor, uv's universal
+    # lock reuses the Intel-macOS pin above for every Python, and 3.14+ fails to build.
+    "numba>=0.63.0; python_version >= '3.14'",
 
     # Lowest we can be with sklearn 1.8
     # See: https://github.com/scikit-learn-contrib/hdbscan/pull/673
@@ -50,7 +64,7 @@ all = [
     "red-dwarf[alt-algos,plots]",
 ]
 dev = [
-    "coverage>=6.0",
+    "coverage>=7.7.0",  # numba 0.68 hooks coverage via coverage.types.Tracer.
     "cram>=0.7",
     "ipywidgets>=8.0.0",
     "mkdocs-same-dir>=0.1.3",
@@ -60,38 +74,15 @@ dev = [
     "nbmake>=1.5.0",
     "pytest-cov>=4.0.0",
     "pytest>=7.0.0",
+    "pytest-recording>=0.13.0",
     "ruff>=0.17.0,<0.18",  # Formatter style can change between minor versions.
     "ty==0.0.114",  # Pre-1.0: diagnostics can change between any releases.
 ]
 
 [dependency-groups]
-alt-algos = [
-    "pacmap>=0.9.1",
-    "hdbscan>=0.8.40",
-]
-plots = [
-    "concave-hull>=0.0.9",
-    "seaborn>=0.11.0",
-    "matplotlib>=3.5.0",
-]
-all = [
-    {include-group = "alt-algos"},
-    {include-group = "plots"},
-]
-dev = [
-    "coverage>=6.0",
-    "cram>=0.7",
-    "ipywidgets>=8.0.0",
-    "mkdocs-same-dir>=0.1.3",
-    "mkdocstrings-python>=1.8.0",
-    # mkdocstrings 1.0.7 fixes the pymdown 12.2 API change but requires Python 3.11.
-    "pymdown-extensions<12.2; python_version < '3.11'",
-    "nbmake>=1.5.0",
-    "pytest-cov>=4.0.0",
-    "pytest>=6.0.0",
-    "ruff>=0.17.0,<0.18",  # Formatter style can change between minor versions.
-    "ty==0.0.114",  # Pre-1.0: diagnostics can change between any releases.
-]
+# Used by `uv run`/`uv sync`. Points at the extras above so there's one list to
+# maintain. (Extras stay canonical: `pip install red-dwarf[dev]` is public.)
+dev = ["red-dwarf[all,dev]"]
 
 [tool.ruff]
 target-version = "py310"
@@ -115,10 +106,30 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# Pytest fixtures are imported and then "redefined" as test arguments.
-"tests/**" = ["F401", "F811"]
 # Star imports re-export the public API.
 "**/__init__.py" = ["F403"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "-ra",                # Summarize skips/xfails/failures at the end.
+    "--strict-markers",   # Typo'd or unregistered marks are errors, not no-ops.
+    "--strict-config",    # Unknown keys in this section are errors.
+    "--block-network",    # Tests can't reach the internet; HTTP replays from tests/cassettes/.
+]
+xfail_strict = true  # An xfail that starts passing fails, so stale xfails get noticed.
+filterwarnings = [
+    # Surface new deprecations from pandas/numpy/sklearn before they break us.
+    # Expected warnings are ignored per-test with @pytest.mark.filterwarnings.
+    "error",
+    # numba notes it uses siphash24 instead of FNV; harmless and not actionable.
+    "ignore:FNV hashing is not implemented in Numba:UserWarning",
+]
+
+[tool.coverage.run]
+# Count each side of every if/else, not just whether a line ran.
+branch = true
+source = ["reddwarf"]
 
 [tool.ty.src]
 include = ["reddwarf", "tests"]

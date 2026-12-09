@@ -27,6 +27,8 @@
 - Agora's ranked representative and consensus statements now break effect-size
   ties by statement order. Tie order previously depended on the platform's numpy
   sort, so the cram snapshot failed on some machines.
+- Support Python 3.14: `Vote` and `Statement` failed to build because their
+  `datetime` field shadowed the `datetime` type under lazy annotation evaluation.
 
 ### Changes
 
@@ -65,6 +67,10 @@
   `UnboundLocalError`; `get_reducer()` silently fell back to PCA.
 - Passing `clusterer_kwargs` with the `kmeans` clusterer now emits a `UserWarning`,
   since those arguments are ignored. Behavior is otherwise unchanged.
+- Raise minimum dependency versions to ones the test suite passes on:
+  `scikit-learn>=1.5.0` (was 1.1.0), `pydantic>=2.0` (was 1.10.0), and
+  `requests-ratelimiter>=0.4.1` (was 0.4.0). The old minimums failed on import
+  or in k-means.
 
 ### Chores
 
@@ -74,6 +80,23 @@
 - Run cram snapshot tests in CI, and add `make check` (lint, types, unit and cram
   tests) as the one command to run before finishing work.
 - Give every skipped test a reason.
+- Move shared pytest fixtures into `tests/conftest.py`, and remove unused test
+  imports that the old blanket lint exemption was hiding.
+- Configure pytest in `pyproject.toml`: strict markers and config, strict xfail,
+  and warnings as errors (expected warnings are declared per-test).
+- Replay Polis API responses in tests from a recorded cassette (pytest-recording),
+  and block network access in tests. Add `make test-record` and `make test-live`,
+  and a weekly CI job that runs the network tests against live Polis.
+- Test on every supported Python, 3.10 through 3.15, and add Python version
+  classifiers and a README badge listing them.
+- Add a CI job that tests at the lowest allowed dependency versions.
+- Enable branch coverage.
+- Define dev dependencies once: the `dev` dependency group now points at the
+  `[all,dev]` extras instead of repeating them.
+- Update GitHub Actions to current major versions.
+- Add tests for `PolisKMeansDownsampler`, `SparsityAwareScaler`'s pipeline
+  capture and error paths, `get_statement_repful_for()`, and the plotting and
+  printing helpers in `data_presenter`. Coverage rises from 87% to 94%.
 
    [#115]: https://github.com/polis-community/red-dwarf/pull/115
 

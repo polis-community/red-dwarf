@@ -67,49 +67,6 @@ def make_votes():
     return make
 
 
-@pytest.fixture()
-def make_vote_matrix():
-
-    def make(id_type: str = "int"):
-        ids_str = (
-            ["p1", "p2", "p3"],  # participant IDs, row index
-            ["s1", "s2", "s3"],  # statement IDs, column name
-        )
-        ids_int = (
-            [0, 1, 2],
-            [0, 1, 2],
-        )
-        ids_int_offset = (
-            [1, 4, 6],
-            [2, 5, 7],
-        )
-
-        ids = {
-            "str": ids_str,
-            "int": ids_int,
-            "int_offset": ids_int_offset,
-        }[id_type]
-
-        # Convert to dict
-        participant_ids, statement_ids = ids
-        vote_matrix = pd.DataFrame(
-            [
-                [0, 1, None],
-                [-1, 1, 1],
-                [-1, None, None],
-            ],
-            index=pd.Index(participant_ids),  # participant_ids
-            columns=pd.Index(statement_ids),  # statement_ids
-            dtype=float,
-        )
-        # Reproduce property of pivot columns.
-        vote_matrix.index.name = "participant_id"
-        vote_matrix.columns.name = "statement_id"
-        return vote_matrix
-
-    return make
-
-
 def test_generate_raw_matrix_simple_string_identifiers(make_votes, make_vote_matrix):
     simple_votes = make_votes(id_type="str", include_timestamp=False)
     simple_vote_matrix = make_vote_matrix(id_type="str")

@@ -2,7 +2,6 @@ import pytest
 
 from reddwarf.data_loader import Loader
 from reddwarf.utils.statements import process_statements
-from tests.fixtures import polis_convo_data
 
 
 @pytest.mark.parametrize(

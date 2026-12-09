@@ -1,4 +1,3 @@
-import numpy as np
 import pytest
 from numpy.testing import assert_array_almost_equal, assert_array_equal
 from pandas._testing import assert_dict_equal
@@ -11,12 +10,9 @@ from reddwarf.implementations.polis import run_clustering
 from reddwarf.sklearn.cluster import PolisKMeans
 from reddwarf.types.polis import PolisRepness
 from reddwarf.utils import matrix, polismath, stats
-from reddwarf.utils import matrix as MatrixUtils
-from reddwarf.utils import statements as stmnts
 from reddwarf.utils.polismath import extract_data_from_polismath
 from reddwarf.utils.statements import process_statements
 from tests import helpers
-from tests.fixtures import polis_convo_data
 from tests.helpers import get_grouped_statement_ids
 
 
