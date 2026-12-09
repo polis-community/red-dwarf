@@ -74,6 +74,13 @@
 - Run cram snapshot tests in CI, and add `make check` (lint, types, unit and cram
   tests) as the one command to run before finishing work.
 - Give every skipped test a reason.
+- Move shared pytest fixtures into `tests/conftest.py`, and remove unused test
+  imports that the old blanket lint exemption was hiding.
+- Configure pytest in `pyproject.toml`: strict markers and config, strict xfail,
+  and warnings as errors (expected warnings are declared per-test).
+- Replay Polis API responses in tests from a recorded cassette (pytest-recording),
+  and block network access in tests. Add `make test-record` and `make test-live`,
+  and a weekly CI job that runs the network tests against live Polis.
 
    [#115]: https://github.com/polis-community/red-dwarf/pull/115
 

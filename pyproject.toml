@@ -60,6 +60,7 @@ dev = [
     "nbmake>=1.5.0",
     "pytest-cov>=4.0.0",
     "pytest>=7.0.0",
+    "pytest-recording>=0.13.0",
     "ruff>=0.17.0,<0.18",  # Formatter style can change between minor versions.
     "ty==0.0.114",  # Pre-1.0: diagnostics can change between any releases.
 ]
@@ -89,6 +90,7 @@ dev = [
     "nbmake>=1.5.0",
     "pytest-cov>=4.0.0",
     "pytest>=6.0.0",
+    "pytest-recording>=0.13.0",
     "ruff>=0.17.0,<0.18",  # Formatter style can change between minor versions.
     "ty==0.0.114",  # Pre-1.0: diagnostics can change between any releases.
 ]
@@ -124,6 +126,7 @@ addopts = [
     "-ra",                # Summarize skips/xfails/failures at the end.
     "--strict-markers",   # Typo'd or unregistered marks are errors, not no-ops.
     "--strict-config",    # Unknown keys in this section are errors.
+    "--block-network",    # Tests can't reach the internet; HTTP replays from tests/cassettes/.
 ]
 xfail_strict = true  # An xfail that starts passing fails, so stale xfails get noticed.
 filterwarnings = [

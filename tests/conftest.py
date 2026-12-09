@@ -17,6 +17,75 @@ from tests import helpers
 if sys.platform == "darwin" and platform.machine() == "x86_64":
     os.environ.setdefault("NUMBA_THREADING_LAYER", "workqueue")
 
+
+# Response headers worth keeping in cassettes. The rest (Date, CF-Ray, etc.)
+# change on every request and would churn the cassette on each re-record.
+_KEPT_RESPONSE_HEADERS = {"content-type", "content-disposition"}
+
+
+def _strip_response_headers(response):
+    response["headers"] = {
+        k: v
+        for k, v in response["headers"].items()
+        if k.lower() in _KEPT_RESPONSE_HEADERS
+    }
+    return response
+
+
+@pytest.fixture(scope="module")
+def vcr_config():
+    """Config for tests marked @pytest.mark.vcr (see pytest-recording)."""
+    return {
+        # Loader sends a random User-Agent, which would churn cassettes on every re-record.
+        "filter_headers": ["user-agent", "cookie"],
+        "decode_compressed_response": True,
+        "before_record_response": _strip_response_headers,
+    }
+
+
+@pytest.fixture
+def default_cassette_name():
+    """
+    All VCR tests share one cassette, so each Polis response is stored once.
+
+    Recorded with --record-mode=new_episodes (see `make test-record`), which
+    appends only requests the cassette doesn't already have.
+    """
+    return "polis_api"
+
+
+@pytest.fixture
+def vcr_cassette_dir():
+    return os.path.join(os.path.dirname(__file__), "cassettes")
+
+
+@pytest.fixture(autouse=True)
+def _uncached_loader_under_vcr(request, monkeypatch):
+    """
+    Swap Loader's cached session for a plain one in VCR tests.
+
+    requests-cache can't serialize VCR's fake responses, and the cassette
+    already plays the role of the cache. CachedLimiterSession itself is
+    covered by test_http_cache.py.
+
+    Rate limiting is kept only when requests really reach Polis (recording,
+    or `make test-live`). Replaying from the cassette needs no throttle.
+    """
+    if request.node.get_closest_marker("vcr") is None:
+        return
+    import requests
+    from requests_ratelimiter import LimiterSession
+
+    is_replaying = request.getfixturevalue(
+        "record_mode"
+    ) == "none" and not request.getfixturevalue("disable_recording")
+
+    def make_session(per_second, **_):
+        return requests.Session() if is_replaying else LimiterSession(per_second)
+
+    monkeypatch.setattr("reddwarf.data_loader.CachedLimiterSession", make_session)
+
+
 REPORT_ID_RE = r"^r[a-z0-9]{20}$"
 CONVO_ID_RE = r"^\d[a-z0-9]{4,9}$"
 

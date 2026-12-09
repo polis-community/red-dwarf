@@ -8,6 +8,10 @@ from tests import helpers
 SMALL_CONVO_ID = "9knpdktubt"
 SMALL_CONVO_REPORT_ID = "r5hr48j8y8mpcffk7crmk"
 
+# HTTP requests replay from tests/cassettes/polis_api.yaml.
+# Re-record with `make test-record`; check against live Polis with `make test-live`.
+pytestmark = pytest.mark.vcr
+
 
 def test_load_data_from_api_conversation():
     loader = Loader(conversation_id=SMALL_CONVO_ID)

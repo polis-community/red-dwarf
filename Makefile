@@ -35,6 +35,13 @@ test-debug: ## Run tests via pytest, optionally filtering (with verbose debuggin
 	# Show full diffs on failure.
 	$(UV_RUN) pytest -p no:nbmake --capture=no -vv -k '$(TEST_FILTER)'
 
+test-record: ## Re-record HTTP cassettes for network tests from live Polis
+	rm -f tests/cassettes/polis_api.yaml
+	$(UV_RUN) pytest -p no:nbmake -m vcr --record-mode=new_episodes
+
+test-live: ## Run network tests against live Polis instead of cassettes
+	$(UV_RUN) pytest -p no:nbmake -m vcr --disable-recording --record-mode=all
+
 test-cram: ## Run cram snapshot tests
 	$(UV_RUN) cram tests/cram/*.t
 

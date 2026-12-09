@@ -220,7 +220,7 @@ See [`CHANGELOG.md`][changelog].
    [pipeline-selection-tests]: https://github.com/polis-community/red-dwarf/blob/main/tests/implementations/test_pipeline_representative_selection.py
    [agora-stats-tests]: https://github.com/polis-community/red-dwarf/blob/main/tests/utils/test_agora_stats.py
    [polis-parity-tests]: https://github.com/polis-community/red-dwarf/blob/main/tests/implementations/test_polis.py
-   [polis-fixtures]: https://github.com/polis-community/red-dwarf/blob/main/tests/fixtures.py
+   [polis-fixtures]: https://github.com/polis-community/red-dwarf/blob/main/tests/conftest.py
    [loader-tests]: https://github.com/polis-community/red-dwarf/blob/main/tests/test_data_loader.py
 
    [pacmap]: https://github.com/YingfanWang/PaCMAP

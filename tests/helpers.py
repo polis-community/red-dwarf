@@ -1,14 +1,12 @@
 import json
 import os
-from datetime import timedelta
 from enum import Enum
 from typing import Any, Literal, TypedDict
 
 import numpy as np
-from requests_ratelimiter import SQLiteBucket
+import requests
 from sklearn.impute import SimpleImputer
 
-from reddwarf.helpers import CachedLimiterSession
 from reddwarf.types.polis import PolisRepness
 
 
@@ -274,21 +272,8 @@ def fetch_csv(type: ReportType, output_dir, report_id):
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
 
-    # Source: https://github.com/JWCook/requests-ratelimiter/tree/main?tab=readme-ov-file#custom-session-example-requests-cache
-    session = CachedLimiterSession(
-        per_second=5,
-        expire_after=timedelta(hours=1),
-        cache_name="test_cache.sqlite",
-        bucket_class=SQLiteBucket,
-        bucket_kwargs={
-            "path": "test_cache.sqlite",
-            "isolation_level": "EXCLUSIVE",
-            "check_same_thread": False,
-        },
-    )
-
     with open(f"{output_dir}/{report_id}_{type.value}.csv", "w") as f:
-        r = session.get(
+        r = requests.get(
             f"https://pol.is/api/v3/reportExport/{report_id}/{type.value}.csv"
         )
         f.write(r.text)
