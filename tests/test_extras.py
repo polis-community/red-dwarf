@@ -95,7 +95,7 @@ def test_missing_extras_localmap_fails(monkeypatch):
 
 def test_missing_extras_data_presenter_fails(monkeypatch):
     # Ensure clean re-import
-    import reddwarf.data_presenter
+    import reddwarf.data_presenter  # noqa: F401
 
     sys.modules.pop("reddwarf.data_presenter", None)
 

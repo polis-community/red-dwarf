@@ -4,8 +4,6 @@ import pytest
 
 from reddwarf.data_loader import Loader
 from reddwarf.utils import matrix, polismath, stats
-from tests import helpers
-from tests.fixtures import polis_convo_data
 
 
 def test_importance_metric_no_votes():

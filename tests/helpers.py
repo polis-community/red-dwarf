@@ -249,7 +249,6 @@ def compute_expected_gac(grouped_stats_df, statement_ids, n_groups):
     Uses: prod(pa * (1 - pd))^(1/n_groups) per statement across all groups.
     This matches the DIVERGENCE FROM POLIS in calculate_comment_statistics.
     """
-    import pandas as pd
 
     expected = {}
     for statement_id in statement_ids:

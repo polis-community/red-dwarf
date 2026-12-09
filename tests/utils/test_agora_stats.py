@@ -1,7 +1,6 @@
 import numpy as np
 import pandas as pd
 import pytest
-from numpy.testing import assert_array_equal
 
 from reddwarf.implementations.agora import compute_effective_agreement_gac
 from reddwarf.utils.consensus import rank_consensus_statements

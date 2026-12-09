@@ -2,7 +2,6 @@ import pytest
 
 from reddwarf.data_loader import Loader
 from tests import helpers
-from tests.fixtures import polis_convo_data
 
 # 3 groups, 28 ptpts (24 grouped), 63 statements.
 # See: https://pol.is/report/r5hr48j8y8mpcffk7crmk

@@ -4,7 +4,6 @@ from reddwarf.data_loader import Loader
 from reddwarf.utils import matrix as MatrixUtils
 from reddwarf.utils import polismath
 from reddwarf.utils.polismath import get_corrected_centroid_guesses
-from tests.fixtures import polis_convo_data
 
 
 # TODO: Figure out if in-conv is always equivalent. If so, remove this test.

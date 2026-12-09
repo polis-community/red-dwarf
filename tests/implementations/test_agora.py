@@ -3,7 +3,6 @@ import pytest
 from reddwarf.data_loader import Loader
 from reddwarf.implementations.agora import run_pipeline
 from reddwarf.implementations.base import AnalysisOutcome, InsufficientDataReason
-from tests.fixtures import polis_convo_data
 
 
 def test_agora_run_pipeline_returns_base_insufficient_data_reason():

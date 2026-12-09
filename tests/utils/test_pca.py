@@ -7,7 +7,6 @@ from reddwarf.utils import matrix as MatrixUtils
 from reddwarf.utils.reducer.pca import run_pca
 from reddwarf.utils.statements import process_statements
 from tests import helpers
-from tests.fixtures import polis_convo_data
 
 
 def test_run_pca_toy():

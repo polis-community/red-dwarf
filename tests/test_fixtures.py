@@ -1,6 +1,5 @@
 import pytest
 
-from tests.fixtures import polis_convo_data
 from tests.test_data_loader import SMALL_CONVO_ID, SMALL_CONVO_REPORT_ID
 
 

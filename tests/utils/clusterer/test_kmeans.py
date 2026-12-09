@@ -7,7 +7,6 @@ from reddwarf.utils.clusterer.kmeans import (
     find_best_kmeans,
     run_kmeans,
 )
-from tests.fixtures import polis_convo_data
 from tests.helpers import transform_base_clusters_to_participant_coords
 
 

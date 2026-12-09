@@ -5,11 +5,8 @@ from pandas._testing import assert_dict_equal
 from reddwarf.data_loader import Loader
 from reddwarf.types.polis import PolisRepness
 from reddwarf.utils import matrix, polismath, stats
-from reddwarf.utils import statements as stmnts
 from tests import helpers
-from tests.fixtures import polis_convo_data
 from tests.helpers import get_grouped_statement_ids
-from tests.test_utils import make_vote_matrix
 
 
 def setup_test(fixture, consensus_mode="standard"):

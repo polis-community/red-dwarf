@@ -11,7 +11,6 @@ from reddwarf.sklearn.cluster import PolisKMeans
 from reddwarf.utils.polismath import extract_data_from_polismath
 from reddwarf.utils.statements import process_statements
 from tests import helpers
-from tests.fixtures import polis_convo_data
 
 
 # This test will only match polismath for sub-100 participant convos.

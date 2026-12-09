@@ -115,8 +115,6 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-# Pytest fixtures are imported and then "redefined" as test arguments.
-"tests/**" = ["F401", "F811"]
 # Star imports re-export the public API.
 "**/__init__.py" = ["F403"]
 

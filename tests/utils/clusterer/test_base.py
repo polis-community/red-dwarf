@@ -3,7 +3,6 @@ import pytest
 from hdbscan import HDBSCAN
 
 from reddwarf.utils.clusterer.base import run_clusterer
-from tests.fixtures import polis_convo_data
 
 
 @pytest.mark.parametrize("polis_convo_data", ["medium"], indirect=True)
