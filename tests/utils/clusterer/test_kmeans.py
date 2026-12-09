@@ -26,6 +26,7 @@ def test_find_best_kmeans_rejects_singleton_clusters():
     )
 
     if best_kmeans is not None:
+        assert best_kmeans.labels_ is not None
         unique, counts = np.unique(best_kmeans.labels_, return_counts=True)
         assert counts.min() >= 2, (
             f"k={best_k} produced singleton cluster(s): {dict(zip(unique, counts))}"
@@ -112,7 +113,7 @@ def test_find_best_kmeans_real_data(polis_convo_data):
     ).set_index("participant_id")
 
     results = find_best_kmeans(
-        X_to_cluster=projected_participants_df,
+        X_to_cluster=projected_participants_df.to_numpy(),
         k_bounds=[2, MAX_GROUP_COUNT],
         # Pad center guesses to have enough values for testing up to max k groups.
         init_centers=expected_centers,

@@ -54,7 +54,7 @@ def make_votes():
             "str": votes_str,
             "int": votes_int,
             "int_offset": votes_int_offset,
-        }.get(id_type, "int")
+        }[id_type]
 
         # Convert to dict
         votes = [v._asdict() for v in votes]
@@ -88,7 +88,7 @@ def make_vote_matrix():
             "str": ids_str,
             "int": ids_int,
             "int_offset": ids_int_offset,
-        }.get(id_type, "int")
+        }[id_type]
 
         # Convert to dict
         participant_ids, statement_ids = ids
@@ -98,8 +98,8 @@ def make_vote_matrix():
                 [-1, 1, 1],
                 [-1, None, None],
             ],
-            index=participant_ids,  # participant_ids
-            columns=statement_ids,  # statement_ids
+            index=pd.Index(participant_ids),  # participant_ids
+            columns=pd.Index(statement_ids),  # statement_ids
             dtype=float,
         )
         # Reproduce property of pivot columns.

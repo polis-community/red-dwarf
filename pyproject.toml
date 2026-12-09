@@ -121,7 +121,7 @@ ignore = [
 "**/__init__.py" = ["F403"]
 
 [tool.ty.src]
-include = ["reddwarf"]
+include = ["reddwarf", "tests"]
 
 [tool.ty.terminal]
 error-on-warning = true

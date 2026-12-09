@@ -346,6 +346,7 @@ def test_projection_silhouette_score_api(polis_convo_data):
     )
     assert result.outcome == AnalysisOutcome.SUCCESS
     result = result.result
+    assert result.clusterer is not None
 
     score = calculate_projection_silhouette_score(
         projection=projection,

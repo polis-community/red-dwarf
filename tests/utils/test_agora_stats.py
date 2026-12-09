@@ -328,7 +328,7 @@ def _make_consensus_vote_matrix():
             2: [1, 1, 1, -1, -1, -1, 0, 0, 0, 0],  # mixed
             3: [1, 1, 1, 1, 1, 1, -1, -1, -1, -1],  # moderate agree
         },
-        index=list(range(10)),
+        index=pd.Index(range(10)),
     )
 
 
@@ -371,13 +371,13 @@ def test_effective_agreement_penalizes_divided_groups():
     # Group 0: all agree. Group 1: split 3 agree / 2 disagree.
     vote_matrix_divided = pd.DataFrame(
         {0: [1, 1, 1, 1, 1, 1, 1, 1, -1, -1]},
-        index=list(range(10)),
+        index=pd.Index(range(10)),
     )
     cluster_labels = [0, 0, 0, 0, 0, 1, 1, 1, 1, 1]
 
     vote_matrix_unanimous = pd.DataFrame(
         {0: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]},
-        index=list(range(10)),
+        index=pd.Index(range(10)),
     )
 
     grouped_divided, _ = calculate_comment_statistics_dataframes(
@@ -408,7 +408,7 @@ def test_effective_agreement_gac_bounded():
             1: [-1, -1, 1, 1, 1, -1],
             2: [1, 1, 1, 1, 1, 1],
         },
-        index=list(range(6)),
+        index=pd.Index(range(6)),
     )
     cluster_labels = [0, 0, 0, 1, 1, 1]
 

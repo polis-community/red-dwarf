@@ -1,15 +1,34 @@
 import pytest
 
 from reddwarf.data_presenter import print_repness
+from reddwarf.types.polis import PolisRepness
 
 
 def test_print_repness_minimal():
-    mock_repness = {
+    mock_repness: PolisRepness = {
         "0": [
-            {"tid": 0, "n-success": 9, "n-trials": 10, "repful-for": "agree"},
+            {
+                "tid": 0,
+                "n-success": 9,
+                "n-trials": 10,
+                "p-success": 0.83,
+                "p-test": 2.89,
+                "repness": 1.7,
+                "repness-test": 2.1,
+                "repful-for": "agree",
+            },
         ],
         "1": [
-            {"tid": 1, "n-success": 9, "n-trials": 10, "repful-for": "disagree"},
+            {
+                "tid": 1,
+                "n-success": 9,
+                "n-trials": 10,
+                "p-success": 0.83,
+                "p-test": 2.89,
+                "repness": 1.7,
+                "repness-test": 2.1,
+                "repful-for": "disagree",
+            },
         ],
     }
 

@@ -2,7 +2,7 @@ import json
 import os
 from datetime import timedelta
 from enum import Enum
-from typing import Any, Literal
+from typing import Any, Literal, TypedDict
 
 import numpy as np
 from requests_ratelimiter import SQLiteBucket
@@ -12,17 +12,22 @@ from reddwarf.helpers import CachedLimiterSession
 from reddwarf.types.polis import PolisRepness
 
 
+class StatementIdGroup(TypedDict):
+    id: str
+    members: list[int]
+
+
 def get_grouped_statement_ids(
     repness: PolisRepness,
-) -> dict[str, list[dict[str, list[int]]]]:
+) -> dict[str, list[StatementIdGroup]]:
     """A helper to compare only tid in groups, rather than full repness object."""
-    groups = []
+    groups: list[StatementIdGroup] = []
 
     for key, statements in repness.items():
-        group = {
+        group: StatementIdGroup = {
             "id": str(key),
             "members": sorted([stmt["tid"] for stmt in statements]),
-        }  # type:ignore
+        }
         groups.append(group)
 
     return {"groups": groups}
@@ -73,7 +78,7 @@ def groupsort_pids_by_cluster(df):
     grouped = df.groupby("cluster_id").apply(lambda x: list(x.index))
 
     # Sort the groups by their length (number of members) in descending order
-    sorted_groups = sorted(grouped, key=len, reverse=True)
+    sorted_groups = sorted(grouped, key=lambda group: len(group), reverse=True)
 
     # Convert each inner list to integers
     return [list(map(int, group)) for group in sorted_groups]
@@ -147,11 +152,12 @@ def flip_signs_by_key(nested_dict: NestedDict, keys: list[str] = []) -> Any:
 
             if len(rest) == 0:
                 # Final step: return the parent + final key/index
-                if isinstance(part, (str, int)):
-                    return [(current, part)]
-                elif part == "*":
+                if part == "*":
                     if isinstance(current, list):
                         return [(current, i) for i in range(len(current))]
+                    return []
+                if isinstance(current, (dict, list)):
+                    return [(current, part)]
                 return []
 
             if isinstance(part, str) and isinstance(current, dict) and part in current:

@@ -48,6 +48,6 @@ def test_run_clusterer_unknown(polis_convo_data):
     with pytest.raises(NotImplementedError):
         run_clusterer(
             X_participants_clusterable=X_math_data,
-            clusterer="unknown",
+            clusterer="unknown",  # ty: ignore[invalid-argument-type]
             random_state=42,
         )

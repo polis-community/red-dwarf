@@ -42,8 +42,8 @@
 - `run_kmeans_on_pca_projection()` now returns `AnalysisSuccess` or
   `AnalysisInsufficientData`, matching `run_pipeline()`. On success, access the
   clustering payload through `.result`.
-- Type-check the `reddwarf` package with [ty](https://docs.astral.sh/ty/) via
-  `make typecheck`, enforced in CI.
+- Type-check the `reddwarf` package and its tests with
+  [ty](https://docs.astral.sh/ty/) via `make typecheck`, enforced in CI.
 - Split `format_comment_stats()` into typed `format_repness_stats()` and
   `format_consensus_stats()` helpers. `format_comment_stats()` still dispatches.
 - `ConsensusStatement` and `ConsensusResult` in `reddwarf.utils.consensus` are now
