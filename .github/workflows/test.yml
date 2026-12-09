@@ -89,4 +89,4 @@ jobs:
       - name: Test with pytest
         # Old dependencies emit deprecation warnings against newer transitive
         # ones. They aren't ours to fix, so report rather than fail on them.
-        run: uv run --no-sync pytest -p no:nbmake -W default
+        run: uv run --no-sync pytest -W default
