@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Literal, TypeAlias, Union
+from typing import TYPE_CHECKING, Literal, NoReturn, TypeAlias, Union, get_args
 
 import numpy as np
 from numpy.typing import NDArray
@@ -15,6 +15,11 @@ if TYPE_CHECKING:
 
 ReducerType: TypeAlias = Literal["pca", "pacmap", "localmap"]
 ReducerModel: TypeAlias = Union["PCA", "PaCMAP", "LocalMAP"]
+
+
+def _raise_unknown_reducer(reducer: object) -> NoReturn:
+    expected = ", ".join(repr(name) for name in get_args(ReducerType))
+    raise ValueError(f"Unknown reducer {reducer!r}; expected one of {expected}.")
 
 
 def get_reducer(
@@ -41,7 +46,7 @@ def get_reducer(
                 n_neighbors=n_neighbors,
                 **reducer_kwargs,
             )
-        case "pca" | _:
+        case "pca":
             from sklearn.decomposition import PCA
 
             return PCA(
@@ -49,6 +54,8 @@ def get_reducer(
                 random_state=random_state,
                 **reducer_kwargs,
             )
+        case _:
+            _raise_unknown_reducer(reducer)
 
 
 def run_reducer(
@@ -100,6 +107,9 @@ def run_reducer(
                     ),
                 ]
             )
+
+        case _:
+            _raise_unknown_reducer(reducer)
 
     # Generate projections of participants.
     X_participants = pipeline.fit_transform(vote_matrix)

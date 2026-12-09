@@ -57,6 +57,11 @@
 - `run_pca()` is typed to return a fitted `PCA` and non-optional statement
   projections.
 - `z_to_pvalue()` has overloads: scalar in, scalar out; array in, array out.
+- Unknown reducer names now raise a `ValueError` listing the valid choices.
+  `run_reducer()` and `run_pipeline()` previously failed with an unrelated
+  `UnboundLocalError`; `get_reducer()` silently fell back to PCA.
+- Passing `clusterer_kwargs` with the `kmeans` clusterer now emits a `UserWarning`,
+  since those arguments are ignored. Behavior is otherwise unchanged.
 
 ### Chores
 
