@@ -30,17 +30,18 @@ jobs:
           - "3.14"
           - "3.15"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
 
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v10
         with:
-          # Enable cache, except when manually triggered and explicitly disabled.
-          enable-cache: ${{ github.event_name != 'workflow_dispatch' || inputs.enableCache }}
+          # "auto" caches, except on events where setup-uv skips it to avoid cache
+          # poisoning (e.g. workflow_run). Manual runs can also opt out.
+          enable-cache: ${{ github.event_name == 'workflow_dispatch' && !inputs.enableCache && 'false' || 'auto' }}
           version: "latest"
           # As a library, we're not version-controlling uv.lock, so need pyproject.toml check.
           # See: https://github.com/astral-sh/setup-uv/issues/261#issue-2818259989
