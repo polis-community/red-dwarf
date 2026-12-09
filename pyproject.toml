@@ -4,6 +4,17 @@ version = "0.4.0"
 description = "A DIMensional REDuction library for reproducing and experimenting with Polis-like data pipelines."
 readme = "README.md"
 requires-python = ">=3.10"
+# Keep in sync with the test matrix in .github/workflows/test.yml.
+# These drive the Python versions badge in the README.
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
 dependencies = [
     # Core dependencies
     "pandas>=1.5.0",
