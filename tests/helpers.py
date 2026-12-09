@@ -293,3 +293,11 @@ def convert_ids_to_strings(data_list: list) -> list:
 def convert_participant_ids_to_strings(participant_ids: list[int]) -> list[str]:
     """Convert a list of participant IDs (int) to a list of string IDs"""
     return [f"p{str(pid)}" for pid in participant_ids]
+
+
+def as_partition(labels) -> set[frozenset[int]]:
+    """Group sample positions by label, ignoring what the labels are called."""
+    groups: dict[Any, set[int]] = {}
+    for position, label in enumerate(labels):
+        groups.setdefault(label, set()).add(position)
+    return {frozenset(group) for group in groups.values()}

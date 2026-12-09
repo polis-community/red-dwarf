@@ -4,7 +4,6 @@ from numpy.testing import assert_array_almost_equal, assert_array_equal
 from pandas._testing import assert_dict_equal
 from pandas.testing import assert_frame_equal
 from sklearn.decomposition import PCA
-from sklearn.metrics import adjusted_rand_score
 
 from reddwarf.data_loader import Loader
 from reddwarf.implementations import agora
@@ -314,12 +313,12 @@ def test_base_clusters_consistent_with_polis_when_seeded(polis_convo_data):
         ) == pytest.approx(group["center"])
 
     pids = xy.index
-    assert adjusted_rand_score(
-        [polis_base_by_pid[pid] for pid in pids], estimator.base_labels_
-    ) == pytest.approx(1.0)
-    assert adjusted_rand_score(
-        [polis_group_by_pid[pid] for pid in pids], estimator.labels_
-    ) == pytest.approx(1.0)
+    assert helpers.as_partition(
+        [polis_base_by_pid[pid] for pid in pids]
+    ) == helpers.as_partition(estimator.base_labels_)
+    assert helpers.as_partition(
+        [polis_group_by_pid[pid] for pid in pids]
+    ) == helpers.as_partition(estimator.labels_)
 
 
 @pytest.mark.parametrize("polis_convo_data", ["small-no-meta"], indirect=True)
