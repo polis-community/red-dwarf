@@ -48,6 +48,15 @@
   `format_consensus_stats()` helpers. `format_comment_stats()` still dispatches.
 - `ConsensusStatement` and `ConsensusResult` in `reddwarf.utils.consensus` are now
   aliases of `PolisConsensusStatement` and `PolisConsensus`.
+- `run_pipeline()` (base, Polis, Agora) and `run_clustering()` now have typing
+  overloads: the result is typed as a single clustering result when
+  `candidate_group_counts` is unset, and as `KMeansCandidatesResult` when set.
+- ID parameters such as `mod_out_statement_ids` and `keep_participant_ids` are
+  typed as `Sequence[Id]` (`Id = int | str`, in `reddwarf.types`), reflecting
+  existing support for string IDs.
+- `run_pca()` is typed to return a fitted `PCA` and non-optional statement
+  projections.
+- `z_to_pvalue()` has overloads: scalar in, scalar out; array in, array out.
 
 ### Chores
 

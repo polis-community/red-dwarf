@@ -1,12 +1,14 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum
-from typing import Generic, Literal, TypeVar
+from typing import Generic, Literal, TypeVar, overload
 
 import numpy as np
 import pandas as pd
 from pandas import DataFrame
 from sklearn.decomposition import PCA
 
+from reddwarf.types import Id
 from reddwarf.types.polis import PolisRepness
 from reddwarf.utils.clusterer.base import ClustererModel, ClustererType, run_clusterer
 from reddwarf.utils.clusterer.kmeans import calculate_kmeans_silhouette_score
@@ -130,9 +132,9 @@ CandidateGroupCounts = Literal["all"] | list[int] | None
 def get_insufficient_data_reason(
     *,
     votes: list[dict],
-    mod_out_statement_ids: list[int] | None = None,
+    mod_out_statement_ids: Sequence[Id] | None = None,
     min_user_vote_threshold: int = 7,
-    keep_participant_ids: list[int] | None = None,
+    keep_participant_ids: Sequence[Id] | None = None,
     force_group_count: int | None = None,
 ) -> InsufficientDataReason | None:
     """Return a typed insufficient-data reason, or None when compute can proceed."""
@@ -182,10 +184,10 @@ def prepare_pca_projection(
     *,
     votes: list[dict],
     reducer_kwargs: dict | None = None,
-    mod_out_statement_ids: list[int] | None = None,
-    meta_statement_ids: list[int] | None = None,
+    mod_out_statement_ids: Sequence[Id] | None = None,
+    meta_statement_ids: Sequence[Id] | None = None,
     min_user_vote_threshold: int = 7,
-    keep_participant_ids: list[int] | None = None,
+    keep_participant_ids: Sequence[Id] | None = None,
     random_state: int | None = None,
 ) -> PcaProjectionResult:
     """Build the vote matrix, filtering, and PCA projection once for reuse across k candidates."""
@@ -273,7 +275,7 @@ def _build_clustering_result_from_projection(
     *,
     projection: PcaProjectionResult,
     clusterer_model: ClustererModel | None,
-    mod_out_statement_ids: list[int],
+    mod_out_statement_ids: Sequence[Id],
     pick_max: int,
     confidence: float,
     consensus_mode: Literal["standard", "legacy"],
@@ -362,7 +364,7 @@ def run_kmeans_on_pca_projection(
     force_group_count: int,
     init_centers: list[list[float]] | None = None,
     random_state: int | None = None,
-    mod_out_statement_ids: list[int] | None = None,
+    mod_out_statement_ids: Sequence[Id] | None = None,
     pick_max: int = 5,
     confidence: float = 0.9,
     consensus_mode: Literal["standard", "legacy"] = "standard",
@@ -417,7 +419,7 @@ def _run_kmeans_on_pca_projection(
     force_group_count: int,
     init_centers: list[list[float]] | None = None,
     random_state: int | None = None,
-    mod_out_statement_ids: list[int] | None = None,
+    mod_out_statement_ids: Sequence[Id] | None = None,
     pick_max: int = 5,
     confidence: float = 0.9,
     consensus_mode: Literal["standard", "legacy"] = "standard",
@@ -450,7 +452,7 @@ def run_kmeans_candidates_on_pca_projection(
     candidate_group_counts: Literal["all"] | list[int] = "all",
     init_centers: list[list[float]] | None = None,
     random_state: int | None = None,
-    mod_out_statement_ids: list[int] | None = None,
+    mod_out_statement_ids: Sequence[Id] | None = None,
     pick_max: int = 5,
     confidence: float = 0.9,
     consensus_mode: Literal["standard", "legacy"] = "standard",
@@ -535,16 +537,83 @@ def calculate_projection_silhouette_score(
     )
 
 
+@overload
 def run_pipeline(
     votes: list[dict],
     reducer: ReducerType = "pca",
     reducer_kwargs: dict = {},
     clusterer: ClustererType = "kmeans",
     clusterer_kwargs: dict = {},
-    mod_out_statement_ids: list[int] = [],
-    meta_statement_ids: list[int] = [],
+    mod_out_statement_ids: Sequence[Id] = [],
+    meta_statement_ids: Sequence[Id] = [],
     min_user_vote_threshold: int = 7,
-    keep_participant_ids: list[int] = [],
+    keep_participant_ids: Sequence[Id] = [],
+    init_centers: list[list[float]] | None = None,
+    max_group_count: int = 5,
+    force_group_count: int | None = None,
+    random_state: int | None = None,
+    pick_max: int = 5,
+    confidence: float = 0.9,
+    consensus_mode: Literal["standard", "legacy"] = "standard",
+    candidate_group_counts: None = None,
+) -> TypedPolisClusteringResult: ...
+
+
+@overload
+def run_pipeline(
+    votes: list[dict],
+    reducer: ReducerType = "pca",
+    reducer_kwargs: dict = {},
+    clusterer: ClustererType = "kmeans",
+    clusterer_kwargs: dict = {},
+    mod_out_statement_ids: Sequence[Id] = [],
+    meta_statement_ids: Sequence[Id] = [],
+    min_user_vote_threshold: int = 7,
+    keep_participant_ids: Sequence[Id] = [],
+    init_centers: list[list[float]] | None = None,
+    max_group_count: int = 5,
+    force_group_count: int | None = None,
+    random_state: int | None = None,
+    pick_max: int = 5,
+    confidence: float = 0.9,
+    consensus_mode: Literal["standard", "legacy"] = "standard",
+    *,
+    candidate_group_counts: Literal["all"] | list[int],
+) -> TypedPolisKMeansCandidatesResult: ...
+
+
+@overload
+def run_pipeline(
+    votes: list[dict],
+    reducer: ReducerType = "pca",
+    reducer_kwargs: dict = {},
+    clusterer: ClustererType = "kmeans",
+    clusterer_kwargs: dict = {},
+    mod_out_statement_ids: Sequence[Id] = [],
+    meta_statement_ids: Sequence[Id] = [],
+    min_user_vote_threshold: int = 7,
+    keep_participant_ids: Sequence[Id] = [],
+    init_centers: list[list[float]] | None = None,
+    max_group_count: int = 5,
+    force_group_count: int | None = None,
+    random_state: int | None = None,
+    pick_max: int = 5,
+    confidence: float = 0.9,
+    consensus_mode: Literal["standard", "legacy"] = "standard",
+    candidate_group_counts: CandidateGroupCounts = None,
+) -> TypedPolisPipelineResult: ...
+
+
+def run_pipeline(
+    votes: list[dict],
+    reducer: ReducerType = "pca",
+    reducer_kwargs: dict = {},
+    clusterer: ClustererType = "kmeans",
+    clusterer_kwargs: dict = {},
+    mod_out_statement_ids: Sequence[Id] = [],
+    meta_statement_ids: Sequence[Id] = [],
+    min_user_vote_threshold: int = 7,
+    keep_participant_ids: Sequence[Id] = [],
     init_centers: list[list[float]] | None = None,
     max_group_count: int = 5,
     force_group_count: int | None = None,
@@ -568,10 +637,10 @@ def run_pipeline(
         reducer_kwargs (dict): Extra params to pass to reducer model during initialization.
         clusterer (ClustererType): Selects the type of clusterer model to use.
         clusterer_kwargs (dict): Extra params to pass to clusterer model during initialization.
-        mod_out_statement_ids (list[int]): List of statement IDs to moderate/zero out
-        meta_statement_ids (list[int]): List of meta statement IDs
+        mod_out_statement_ids (Sequence[Id]): List of statement IDs to moderate/zero out
+        meta_statement_ids (Sequence[Id]): List of meta statement IDs
         min_user_vote_threshold (int): Minimum number of votes a participant must make to be included in clustering
-        keep_participant_ids (list[int]): List of participant IDs to keep in clustering algorithm, regardless of normal filters.
+        keep_participant_ids (Sequence[Id]): List of participant IDs to keep in clustering algorithm, regardless of normal filters.
         max_group_count (): Max number of group (k-values) to test using k-means and silhouette scores
         init_centers (list[list[float]]): Initial guesses of [x,y] coordinates for k-means (Length of list must match max_group_count)
         force_group_count (int): Instead of using silhouette scores, force a specific number of groups (k value)
@@ -666,10 +735,10 @@ def _run_single_pipeline(
     reducer_kwargs: dict = {},
     clusterer: ClustererType = "kmeans",
     clusterer_kwargs: dict = {},
-    mod_out_statement_ids: list[int] = [],
-    meta_statement_ids: list[int] = [],
+    mod_out_statement_ids: Sequence[Id] = [],
+    meta_statement_ids: Sequence[Id] = [],
     min_user_vote_threshold: int = 7,
-    keep_participant_ids: list[int] = [],
+    keep_participant_ids: Sequence[Id] = [],
     init_centers: list[list[float]] | None = None,
     max_group_count: int = 5,
     force_group_count: int | None = None,

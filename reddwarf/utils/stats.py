@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from types import SimpleNamespace
-from typing import Literal, TypeAlias
+from typing import Literal, TypeAlias, overload
 
 import numpy as np
 import pandas as pd
@@ -7,6 +8,7 @@ from numpy.typing import ArrayLike, NDArray
 from scipy.stats import norm
 from typing_extensions import TypedDict
 
+from reddwarf.types import Id
 from reddwarf.types.agora import RankedRepnessStatement
 from reddwarf.types.polis import (
     PolisConsensusStatement,
@@ -74,6 +76,18 @@ def is_significant(z_val: float, confidence: float = 0.90) -> bool:
     """Test whether z-statistic is significant at 90% confidence (one-tailed, right-side)."""
     critical_value = norm.ppf(confidence)  # 90% confidence level, one-tailed
     return z_val > critical_value  # rat/rdt can be negative
+
+
+@overload
+def z_to_pvalue(z: float) -> np.floating: ...
+
+
+@overload
+def z_to_pvalue(z: NDArray) -> NDArray[np.floating]: ...
+
+
+@overload
+def z_to_pvalue(z: ArrayLike) -> np.floating | NDArray[np.floating]: ...
 
 
 def z_to_pvalue(z: ArrayLike) -> np.floating | NDArray[np.floating]:
@@ -730,7 +744,7 @@ def priority_metric(
 # TODO: omg please clean this up.
 def select_representative_statements(
     grouped_stats_df: pd.DataFrame,
-    mod_out_statement_ids: list[int] = [],
+    mod_out_statement_ids: Sequence[Id] = [],
     pick_max: int = 5,
     confidence: float = 0.90,
 ) -> PolisRepness:
@@ -744,7 +758,7 @@ def select_representative_statements(
 
     Args:
         grouped_stats_df (pd.DataFrame): MultiIndex Dataframe of statement statistics, indexed by group and statement.
-        mod_out_statement_ids (list[int]): A list of statements to ignore from selection algorithm
+        mod_out_statement_ids (Sequence[Id]): A list of statements to ignore from selection algorithm
         pick_max (int): Max number of statements selected per group
         confidence (float): Percent confidence interval (in decimal), within which selected statements are deemed significant
 
@@ -819,7 +833,7 @@ def select_representative_statements(
 
 def rank_representative_statements(
     grouped_stats_df: pd.DataFrame,
-    mod_out_statement_ids: list[int] = [],
+    mod_out_statement_ids: Sequence[Id] = [],
     fdr_rate: float = 0.10,
 ) -> dict[int, list[RankedRepnessStatement]]:
     """
@@ -827,7 +841,7 @@ def rank_representative_statements(
 
     Args:
         grouped_stats_df (pd.DataFrame): MultiIndex DataFrame of statement statistics, indexed by group and statement.
-        mod_out_statement_ids (list[int]): A list of statements to ignore.
+        mod_out_statement_ids (Sequence[Id]): A list of statements to ignore.
         fdr_rate (float): False discovery rate for BH procedure.
 
     Returns:

@@ -1,9 +1,11 @@
+from collections.abc import Sequence
 from typing import Literal, TypeAlias
 
 import numpy as np
 import pandas as pd
 
 from reddwarf.exceptions import RedDwarfError
+from reddwarf.types import Id
 
 VoteMatrix: TypeAlias = pd.DataFrame
 
@@ -135,7 +137,7 @@ def get_unvoted_statement_ids(vote_matrix: VoteMatrix) -> list[int]:
 
 def simple_filter_matrix(
     vote_matrix: VoteMatrix,
-    mod_out_statement_ids: list[int] = [],
+    mod_out_statement_ids: Sequence[Id] = [],
 ) -> VoteMatrix:
     """
     The simple filter on the vote_matrix that is used by Polis prior to running PCA.
@@ -179,8 +181,8 @@ def get_clusterable_participant_ids(
 def filter_matrix(
     vote_matrix: VoteMatrix,
     min_user_vote_threshold: int = 7,
-    active_statement_ids: list[int] = [],
-    keep_participant_ids: list[int] = [],
+    active_statement_ids: Sequence[Id] = [],
+    keep_participant_ids: Sequence[Id] = [],
     unvoted_filter_type: Literal["drop", "zero"] = "drop",
 ) -> VoteMatrix:
     """
@@ -211,7 +213,7 @@ def filter_matrix(
     )
     # Add in some specific participant IDs for Polismath edge-cases.
     # See: https://github.com/compdemocracy/polis/pull/1893#issuecomment-2654666421
-    participant_ids_in = list(set(participant_ids_in + keep_participant_ids))
+    participant_ids_in = list(set([*participant_ids_in, *keep_participant_ids]))
     vote_matrix = (
         vote_matrix.filter(participant_ids_in, axis="rows")
         # .filter() and .drop() lost the index name, so bring it back.
