@@ -148,6 +148,11 @@ filterwarnings = [
     "ignore:FNV hashing is not implemented in Numba:UserWarning",
 ]
 
+[tool.coverage.run]
+# Count each side of every if/else, not just whether a line ran.
+branch = true
+source = ["reddwarf"]
+
 [tool.ty.src]
 include = ["reddwarf", "tests"]
 
