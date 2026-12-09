@@ -118,6 +118,22 @@ ignore = [
 # Star imports re-export the public API.
 "**/__init__.py" = ["F403"]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "-ra",                # Summarize skips/xfails/failures at the end.
+    "--strict-markers",   # Typo'd or unregistered marks are errors, not no-ops.
+    "--strict-config",    # Unknown keys in this section are errors.
+]
+xfail_strict = true  # An xfail that starts passing fails, so stale xfails get noticed.
+filterwarnings = [
+    # Surface new deprecations from pandas/numpy/sklearn before they break us.
+    # Expected warnings are ignored per-test with @pytest.mark.filterwarnings.
+    "error",
+    # numba notes it uses siphash24 instead of FNV; harmless and not actionable.
+    "ignore:FNV hashing is not implemented in Numba:UserWarning",
+]
+
 [tool.ty.src]
 include = ["reddwarf", "tests"]
 

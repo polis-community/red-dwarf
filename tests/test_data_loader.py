@@ -252,15 +252,18 @@ def test_load_data_from_unknown_data_source():
 
 
 def test_load_data_from_csv_export_comments():
-    loader = Loader(report_id=SMALL_CONVO_REPORT_ID, data_source="csv_export")
+    with pytest.warns(UserWarning, match="CSV import is missing is_meta"):
+        loader = Loader(report_id=SMALL_CONVO_REPORT_ID, data_source="csv_export")
     assert len(loader.comments_data) > 0
 
 
+@pytest.mark.filterwarnings("ignore:CSV import is missing is_meta:UserWarning")
 def test_load_data_from_csv_export_votes():
     loader = Loader(report_id=SMALL_CONVO_REPORT_ID, data_source="csv_export")
     assert len(loader.votes_data) > 0
 
 
+@pytest.mark.filterwarnings("ignore:CSV import is missing is_meta:UserWarning")
 def test_load_data_from_api_matches_csv_export():
     api_loader = Loader(report_id=SMALL_CONVO_REPORT_ID, data_source="api")
     csv_loader = Loader(report_id=SMALL_CONVO_REPORT_ID, data_source="csv_export")
@@ -278,6 +281,7 @@ def test_load_data_from_api_matches_csv_export():
     assert len(api_loader.votes_data) == len(csv_loader.votes_data)
 
 
+@pytest.mark.filterwarnings("ignore:CSV import is missing is_meta:UserWarning")
 def test_track_skipped():
     # Should not be dups via API
     api_loader = Loader(report_id=SMALL_CONVO_REPORT_ID, data_source="api")

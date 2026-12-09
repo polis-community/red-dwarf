@@ -17,6 +17,14 @@ def _sparse_votes(*, polarized: bool) -> list[dict[str, int]]:
     ]
 
 
+# Collapsed data has zero total variance, so sklearn divides by zero when
+# computing explained_variance_ratio_. That's the condition under test.
+COLLAPSED_PCA_WARNING = pytest.mark.filterwarnings(
+    "ignore:invalid value encountered in divide:RuntimeWarning"
+)
+
+
+@COLLAPSED_PCA_WARNING
 @pytest.mark.parametrize("force_group_count", [None, 2])
 def test_collapsed_projection_returns_insufficient_data(
     force_group_count: int | None,
@@ -34,6 +42,7 @@ def test_collapsed_projection_returns_insufficient_data(
     clusterer.assert_not_called()
 
 
+@COLLAPSED_PCA_WARNING
 def test_collapsed_candidate_batch_reuses_projection_without_clustering() -> None:
     with (
         patch.object(base, "run_reducer", wraps=base.run_reducer) as reducer,
