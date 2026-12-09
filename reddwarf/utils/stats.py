@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from types import SimpleNamespace
 from typing import Literal, TypeAlias, overload
 
@@ -739,9 +739,8 @@ def priority_metric(
     return boosted_bias_priority
 
 
-# Figuring out select-rep-comments flow
+# Port of polismath's select-rep-comments.
 # See: https://github.com/compdemocracy/polis/blob/7bf9eccc287586e51d96fdf519ae6da98e0f4a70/math/src/polismath/math/repness.clj#L209C7-L209C26
-# TODO: omg please clean this up.
 def select_representative_statements(
     grouped_stats_df: pd.DataFrame,
     mod_out_statement_ids: Sequence[Id] = [],
@@ -765,70 +764,108 @@ def select_representative_statements(
     Returns:
         PolisRepness: A dict object with lists of statements keyed to groups, matching Polis format.
     """
-    repness: PolisRepness = {}
     # TODO: Should this be done elsewhere? A column in MultiIndex dataframe?
     mod_out_mask = grouped_stats_df.index.get_level_values("statement_id").isin(
         mod_out_statement_ids
     )
-    grouped_stats_df = grouped_stats_df[~mod_out_mask]
-    for gid, group_df in grouped_stats_df.groupby(level="group_id"):
-        # Bring statement_id into regular column.
-        group_df = group_df.reset_index()
+    return {
+        int(gid): _select_group_representative_statements(
+            # Bring statement_id into regular column.
+            group_df.reset_index(),
+            pick_max=pick_max,
+            confidence=confidence,
+        )
+        for gid, group_df in grouped_stats_df[~mod_out_mask].groupby(level="group_id")
+    }
 
-        best_agree = None
-        # Track the best-agree, to bring to top if exists.
-        for _, row in group_df.iterrows():
-            if beats_best_of_agrees(row, best_agree, confidence):
-                best_agree = row
 
-        sig_filter = lambda row: is_statement_significant(row, confidence)
-        sufficient_statements_row_mask = group_df.apply(sig_filter, axis="columns")
-        sufficient_statements = group_df[sufficient_statements_row_mask]
+def _select_group_representative_statements(
+    group_df: pd.DataFrame,
+    pick_max: int,
+    confidence: float,
+) -> list[PolisRepnessStatement]:
+    """
+    Select one group's representative statements: a headline statement first,
+    then significant statements by descending repness, truncated to pick_max
+    and ordered agrees before disagrees.
+    """
+    significant_mask = group_df.apply(
+        is_statement_significant, axis="columns", confidence=confidence
+    )
+    ranked = _rank_by_repness(group_df[significant_mask])
+    head = _select_headline(
+        group_df, has_significant=bool(ranked), confidence=confidence
+    )
 
-        # Track the best, even if doesn't meet sufficient minimum, to have at least one.
-        best_overall = None
-        ranked_statements: list[PolisRepnessStatement] = []
-        if len(sufficient_statements) == 0:
-            for _, row in group_df.iterrows():
-                if beats_best_by_repness_test(row, best_overall):
-                    best_overall = row
-        else:
-            # Finalize statements into output format.
-            # TODO: Figure out how to finalize only at end in output. Change repness_metric?
-            formatted = [
-                format_repness_stats(row) for _, row in sufficient_statements.iterrows()
-            ]
-            ranked_order = (
-                pd.DataFrame(formatted)
-                .assign(repness_metric=repness_metric)
-                .sort_values(by="repness_metric", ascending=False)
-                .index
-            )
-            ranked_statements = [formatted[i] for i in ranked_order]
+    head_ids = {statement["tid"] for statement in head}
+    selected = head + [s for s in ranked if s["tid"] not in head_ids]
+    selected = selected[:pick_max]
+    # Does the work of agrees-before-disagrees sort in polismath, since "a" before "d".
+    return sorted(selected, key=lambda statement: statement["repful-for"])
 
-        if best_agree is not None:
-            n_agree = int(best_agree["na"])
-            best_agree_statement = format_repness_stats(best_agree)
-            best_agree_statement["n-agree"] = n_agree
-            best_agree_statement["best-agree"] = True
-            best_head = [best_agree_statement]
-        elif best_overall is not None:
-            best_head = [format_repness_stats(best_overall)]
-        else:
-            best_head = []
 
-        head_statement_ids = {statement["tid"] for statement in best_head}
-        selected = best_head + [
-            statement
-            for statement in ranked_statements
-            if statement["tid"] not in head_statement_ids
-        ]
-        selected = selected[:pick_max]
-        # Does the work of agrees-before-disagrees sort in polismath, since "a" before "d".
-        selected = sorted(selected, key=lambda row: row["repful-for"])
-        repness[int(gid)] = selected
+def _rank_by_repness(
+    significant_df: pd.DataFrame,
+) -> list[PolisRepnessStatement]:
+    """Format significant statements and order them by descending repness_metric."""
+    if significant_df.empty:
+        return []
+    # TODO: Figure out how to finalize only at end in output. Change repness_metric?
+    formatted = [format_repness_stats(row) for _, row in significant_df.iterrows()]
+    ranked_order = (
+        pd.DataFrame(formatted)
+        .assign(repness_metric=repness_metric)
+        .sort_values(by="repness_metric", ascending=False)
+        .index
+    )
+    return [formatted[i] for i in ranked_order]
 
-    return repness
+
+def _select_headline(
+    group_df: pd.DataFrame,
+    has_significant: bool,
+    confidence: float,
+) -> list[PolisRepnessStatement]:
+    """
+    Pick the statement that leads a group's selection, if any.
+
+    The best-agree statement wins when one exists. Otherwise, when no statement
+    is significant, fall back to the best by repness test so every group has at
+    least one representative statement.
+    """
+    best_agree = _find_best(
+        group_df, lambda row, best: beats_best_of_agrees(row, best, confidence)
+    )
+    if best_agree is not None:
+        statement = format_repness_stats(best_agree)
+        statement["n-agree"] = int(best_agree["na"])
+        statement["best-agree"] = True
+        return [statement]
+
+    if not has_significant:
+        best_overall = _find_best(group_df, beats_best_by_repness_test)
+        if best_overall is not None:
+            return [format_repness_stats(best_overall)]
+
+    return []
+
+
+def _find_best(
+    group_df: pd.DataFrame,
+    beats: Callable[[pd.Series, pd.Series | None], bool],
+) -> pd.Series | None:
+    """
+    Scan rows in order, keeping each row that beats the current best.
+
+    This is a sequential fold rather than an argmax on purpose: `beats` may
+    compare differently depending on the current best (as beats_best_of_agrees
+    does), so the result depends on row order, as in polismath.
+    """
+    best = None
+    for _, row in group_df.iterrows():
+        if beats(row, best):
+            best = row
+    return best
 
 
 def rank_representative_statements(
