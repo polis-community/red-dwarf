@@ -35,7 +35,7 @@ jobs:
         with:
           python-version: "3.10"
 
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           # "auto" caches, except on events where setup-uv skips it to avoid cache
           # poisoning (e.g. workflow_run). Manual runs can also opt out.
