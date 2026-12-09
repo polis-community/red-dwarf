@@ -1,3 +1,4 @@
+import warnings
 from typing import TYPE_CHECKING, Literal, TypeAlias, Union
 
 from numpy.typing import NDArray
@@ -26,6 +27,14 @@ def run_clusterer(
 ) -> ClustererModel | None:
     match clusterer:
         case "kmeans":
+            if clusterer_kwargs:
+                # TODO: Support passing in arbitrary clusterer_kwargs.
+                warnings.warn(
+                    "clusterer_kwargs are ignored for the kmeans clusterer: "
+                    f"{sorted(clusterer_kwargs)}",
+                    UserWarning,
+                    stacklevel=2,
+                )
             if force_group_count:
                 k_bounds = [force_group_count, force_group_count]
             else:
@@ -38,7 +47,6 @@ def run_clusterer(
                 init="polis",
                 init_centers=init_centers,
                 random_state=random_state,
-                # TODO: Support passing in arbitrary clusterer_kwargs.
             )
 
             return kmeans

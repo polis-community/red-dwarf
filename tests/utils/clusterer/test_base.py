@@ -51,3 +51,23 @@ def test_run_clusterer_unknown(polis_convo_data):
             clusterer="unknown",  # ty: ignore[invalid-argument-type]
             random_state=42,
         )
+
+
+def test_run_clusterer_kmeans_warns_that_clusterer_kwargs_are_ignored():
+    X = np.random.default_rng(0).normal(size=(20, 2))
+
+    with pytest.warns(UserWarning, match="ignored for the kmeans clusterer"):
+        run_clusterer(
+            X_participants_clusterable=X,
+            clusterer="kmeans",
+            random_state=0,
+            min_cluster_size=5,
+        )
+
+
+def test_run_clusterer_kmeans_without_clusterer_kwargs_does_not_warn(recwarn):
+    X = np.random.default_rng(0).normal(size=(20, 2))
+
+    run_clusterer(X_participants_clusterable=X, clusterer="kmeans", random_state=0)
+
+    assert not [w for w in recwarn if "clusterer_kwargs" in str(w.message)]
