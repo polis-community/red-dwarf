@@ -94,6 +94,9 @@
 - Define dev dependencies once: the `dev` dependency group now points at the
   `[all,dev]` extras instead of repeating them.
 - Update GitHub Actions to current major versions.
+- Add tests for `PolisKMeansDownsampler`, `SparsityAwareScaler`'s pipeline
+  capture and error paths, `get_statement_repful_for()`, and the plotting and
+  printing helpers in `data_presenter`. Coverage rises from 87% to 94%.
 
    [#115]: https://github.com/polis-community/red-dwarf/pull/115
 

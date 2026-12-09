@@ -17,6 +17,9 @@ from tests import helpers
 if sys.platform == "darwin" and platform.machine() == "x86_64":
     os.environ.setdefault("NUMBA_THREADING_LAYER", "workqueue")
 
+# Render plots off-screen. Must be set before matplotlib is imported.
+os.environ.setdefault("MPLBACKEND", "Agg")
+
 
 # Response headers worth keeping in cassettes. The rest (Date, CF-Ray, etc.)
 # change on every request and would churn the cassette on each re-record.

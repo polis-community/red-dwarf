@@ -3,7 +3,11 @@ import pytest
 from numpy.testing import assert_allclose, assert_array_equal
 from sklearn.datasets import make_blobs
 
-from reddwarf.sklearn.cluster import BestPolisKMeans, PolisKMeans
+from reddwarf.sklearn.cluster import (
+    BestPolisKMeans,
+    PolisKMeans,
+    PolisKMeansDownsampler,
+)
 
 
 class TestPolisKMeans:
@@ -559,3 +563,57 @@ class TestBestPolisKMeans:
         assert bpk.best_k_ in [2, 3]
         assert bpk.best_estimator_ is not None
         assert len(bpk.best_estimator_.labels_) == 6
+
+
+class TestPolisKMeansDownsampler:
+    """Test suite for PolisKMeansDownsampler, which reduces points to cluster centers."""
+
+    @pytest.fixture
+    def data(self):
+        X, _ = make_blobs(n_samples=200, centers=4, n_features=2, random_state=0)
+        return X
+
+    def test_transform_before_fit_returns_none(self, data):
+        assert PolisKMeansDownsampler(n_clusters=5).transform(data) is None
+
+    def test_transform_returns_one_center_per_cluster(self, data):
+        downsampler = PolisKMeansDownsampler(n_clusters=10, random_state=0)
+        centers = downsampler.fit(data).transform(data)
+
+        assert centers is not None
+        assert centers.shape == (10, 2)
+        assert downsampler.kmeans_ is not None
+        assert_array_equal(centers, downsampler.kmeans_.cluster_centers_)
+
+    def test_fit_transform(self, data):
+        centers = PolisKMeansDownsampler(n_clusters=10, random_state=0).fit_transform(
+            data
+        )
+        assert centers.shape == (10, 2)
+
+    def test_reproducible_with_random_state(self, data):
+        centers_1 = PolisKMeansDownsampler(
+            n_clusters=10, random_state=42
+        ).fit_transform(data)
+        centers_2 = PolisKMeansDownsampler(
+            n_clusters=10, random_state=42
+        ).fit_transform(data)
+        assert_allclose(centers_1, centers_2)
+
+    @pytest.mark.parametrize("init", ["k-means++", "random", "polis"])
+    def test_matches_equivalent_polis_kmeans(self, data, init):
+        init_centers = data[:2]
+        downsampler = PolisKMeansDownsampler(
+            n_clusters=5, random_state=0, init=init, init_centers=init_centers
+        )
+        kmeans = PolisKMeans(
+            n_clusters=5, random_state=0, init=init, init_centers=init_centers
+        )
+
+        assert_allclose(
+            downsampler.fit_transform(data), kmeans.fit(data).cluster_centers_
+        )
+        assert downsampler.kmeans_ is not None
+        assert_array_equal(
+            downsampler.kmeans_.init_centers_used_, kmeans.init_centers_used_
+        )
