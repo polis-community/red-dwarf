@@ -10,6 +10,7 @@ Red Dwarf is a DIMensional REDuction library for reproducing and experimenting w
 
 ```bash
 make install-dev     # Install with dev dependencies (uses uv)
+make check           # Lint + types + unit + cram tests; run before finishing work
 make test            # Run unit tests (pytest)
 make test-nb         # Test Jupyter notebooks
 make test-cov        # Tests with coverage report

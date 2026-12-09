@@ -175,9 +175,10 @@ def rank_consensus_statements(
             np.asarray(p_values), has_votes, fdr_rate
         )
 
-        # Rank by effect size descending.
+        # Rank by effect size descending. Stable, so ties keep statement order
+        # on every platform.
         n = len(effect_sizes)
-        rank_order = np.argsort(-effect_sizes)
+        rank_order = np.argsort(-effect_sizes, kind="stable")
         ranks = np.empty(n, dtype=int)
         ranks[rank_order] = np.arange(1, n + 1)
 

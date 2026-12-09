@@ -59,5 +59,8 @@ jobs:
       - name: Test with pytest
         run: make test
 
+      - name: Test cram snapshots
+        run: make test-cram
+
       - name: Test notebooks
         run: make test-nb

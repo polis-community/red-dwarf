@@ -135,7 +135,7 @@ def test_run_clustering_real_data_small(polis_convo_data):
 
 # For testing our code agaisnt real data with against larger conversations,
 # we'll need to implement base clustering.
-@pytest.mark.skip
+@pytest.mark.skip(reason="Needs base clustering to match Polis above 100 participants.")
 @pytest.mark.parametrize(
     "polis_convo_data", ["medium-no-meta", "medium-with-meta"], indirect=True
 )

@@ -926,9 +926,10 @@ def rank_representative_statements(
             p_combined, has_votes, fdr_rate
         )
 
-        # Rank by effect size descending (1-based).
+        # Rank by effect size descending (1-based). Stable, so ties keep statement order
+        # on every platform.
         n = len(p_combined)
-        rank_order = np.argsort(-effect_sizes)
+        rank_order = np.argsort(-effect_sizes, kind="stable")
         ranks = np.empty(n, dtype=int)
         ranks[rank_order] = np.arange(1, n + 1)
 

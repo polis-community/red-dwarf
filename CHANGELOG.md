@@ -24,6 +24,9 @@
   the data actually carries, matching Polis output.
 - Skip silhouette scoring when a clusterer has no labels, and only plot initial
   center guesses for k-means clusterers.
+- Agora's ranked representative and consensus statements now break effect-size
+  ties by statement order. Tie order previously depended on the platform's numpy
+  sort, so the cram snapshot failed on some machines.
 
 ### Changes
 
@@ -68,6 +71,9 @@
 - Add CLAUDE.md for Claude Code guidance. ([#115][])
 - Add cram snapshot tests for Agora pipeline output.
 - Add Polis vs Agora selection comparison to cram snapshot.
+- Run cram snapshot tests in CI, and add `make check` (lint, types, unit and cram
+  tests) as the one command to run before finishing work.
+- Give every skipped test a reason.
 
    [#115]: https://github.com/polis-community/red-dwarf/pull/115
 

@@ -32,16 +32,16 @@ and divisive statements with cross-group comparisons.
                                      0.33/0.67 ( 0/ 1/ 1) |  0.33/0.33 ( 0/ 0/ 1) |  0.60/0.20 ( 2/ 0/ 3)
    9  [ ]  agree  s22   1.8000  "Polis relies on the participan..."
                                      0.60/0.40 ( 2/ 1/ 3) |  0.33/0.33 ( 1/ 1/ 4) |  0.18/0.73 ( 1/ 7/ 9)
-  10  [ ]  agree  s8    1.7920  "Polis needs a way to showcase ..."
-                                     0.80/0.20 ( 3/ 0/ 3) |  0.17/0.17 ( 0/ 0/ 4) |  0.50/0.20 ( 4/ 1/ 8)
-  11  [ ]  agree  s5    1.7920  "Tooling for multiple moderator..."
+  10  [ ]  agree  s5    1.7920  "Tooling for multiple moderator..."
                                      0.80/0.20 ( 3/ 0/ 3) |  0.17/0.17 ( 0/ 0/ 4) |  0.50/0.10 ( 4/ 0/ 8)
+  11  [ ]  agree  s8    1.7920  "Polis needs a way to showcase ..."
+                                     0.80/0.20 ( 3/ 0/ 3) |  0.17/0.17 ( 0/ 0/ 4) |  0.50/0.20 ( 4/ 1/ 8)
   12  [ ]  dis    s19   1.5300  "Polis feels too abstract and a..."
                                      0.40/0.60 ( 1/ 2/ 3) |  0.17/0.33 ( 0/ 1/ 4) |  0.77/0.23 ( 9/ 2/11)
-  13  [ ]  agree  s24   1.2800  "Polis needs to support transla..."
-                                     0.80/0.20 ( 3/ 0/ 3) |  0.17/0.17 ( 0/ 0/ 4) |  0.70/0.10 ( 6/ 0/ 8)
-  14  [ ]  agree  s16   1.2800  "It sucks that there's no way t..."
+  13  [ ]  agree  s16   1.2800  "It sucks that there's no way t..."
                                      0.80/0.20 ( 3/ 0/ 3) |  0.33/0.17 ( 1/ 0/ 4) |  0.58/0.25 ( 6/ 2/10)
+  14  [ ]  agree  s24   1.2800  "Polis needs to support transla..."
+                                     0.80/0.20 ( 3/ 0/ 3) |  0.17/0.17 ( 0/ 0/ 4) |  0.70/0.10 ( 6/ 0/ 8)
   15  [ ]  agree  s4    1.2000  "There's no way to review previ..."
                                      0.80/0.20 ( 3/ 0/ 3) |  0.17/0.17 ( 0/ 0/ 4) |  0.73/0.27 ( 7/ 2/ 9)
   16  [ ]  dis    s15   1.2000  "The inability to search for st..."
@@ -60,10 +60,10 @@ and divisive statements with cross-group comparisons.
                                      0.75/0.25 ( 2/ 0/ 2) |  0.33/0.17 ( 1/ 0/ 4) |  0.70/0.20 ( 6/ 1/ 8)
   23  [ ]  dis    s21   0.9167  "I want to be able to share mor..."
                                      0.50/0.50 ( 1/ 1/ 2) |  0.20/0.60 ( 0/ 2/ 3) |  0.75/0.12 ( 5/ 0/ 6)
-  24  [ ]  agree  s7    0.8750  "The Polis website is not compl..."
-                                     0.50/0.25 ( 1/ 0/ 2) |  0.17/0.33 ( 0/ 1/ 4) |  0.40/0.20 ( 3/ 1/ 8)
-  25  [ ]  dis    s2    0.8750  "There's no way to differentiat..."
+  24  [ ]  dis    s2    0.8750  "There's no way to differentiat..."
                                      0.25/0.50 ( 0/ 1/ 2) |  0.17/0.33 ( 0/ 1/ 4) |  0.60/0.30 ( 5/ 2/ 8)
+  25  [ ]  agree  s7    0.8750  "The Polis website is not compl..."
+                                     0.50/0.25 ( 1/ 0/ 2) |  0.17/0.33 ( 0/ 1/ 4) |  0.40/0.20 ( 3/ 1/ 8)
   26  [ ]  agree  s12   0.8750  "Polis is a very simple tool to..."
                                      0.75/0.25 ( 2/ 0/ 2) |  0.67/0.17 ( 3/ 0/ 4) |  0.60/0.20 ( 5/ 1/ 8)
   27  [ ]  agree  s30   0.8438  "Polis statements are atomic/bi..."
@@ -88,13 +88,13 @@ and divisive statements with cross-group comparisons.
                                      0.75/0.25 ( 2/ 0/ 2) |  0.75/0.25 ( 2/ 0/ 2) |  0.89/0.11 ( 7/ 0/ 7)
   37  [ ]  agree  s3    0.5833  "Polis user-facing documentatio..."
                                      0.50/0.25 ( 1/ 0/ 2) |  0.17/0.33 ( 0/ 1/ 4) |  0.60/0.10 ( 5/ 0/ 8)
-  38  [ ]  agree  s42   0.5000  "There is no clear visual hiera..."
+  38  [ ]  agree  s39   0.5000  "testing if this works when i s..."
                                      0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0)
-  39  [ ]  agree  s39   0.5000  "testing if this works when i s..."
+  39  [ ]  agree  s40   0.5000  "Testing out screen reader to s..."
                                      0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0)
-  40  [ ]  agree  s40   0.5000  "Testing out screen reader to s..."
+  40  [ ]  agree  s41   0.5000  "the interface is lack of space..."
                                      0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0)
-  41  [ ]  agree  s41   0.5000  "the interface is lack of space..."
+  41  [ ]  agree  s42   0.5000  "There is no clear visual hiera..."
                                      0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0)
   42  [ ]  agree  s43   0.5000  "test"
                                      0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0)
@@ -132,11 +132,11 @@ and divisive statements with cross-group comparisons.
                                      0.75/0.25 ( 2/ 0/ 2) |  0.75/0.25 ( 2/ 0/ 2) |  0.89/0.11 ( 7/ 0/ 7)
   15  [ ]  dis    s17   0.5306  "I have no way to communicate t..."
                                      0.20/0.40 ( 0/ 1/ 3) |  0.29/0.29 ( 1/ 1/ 5) |  0.70/0.10 ( 6/ 0/ 8)
-  16  [ ]  agree  s40   0.5000  "Testing out screen reader to s..."
+  16  [ ]  agree  s39   0.5000  "testing if this works when i s..."
                                      0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0)
-  17  [ ]  agree  s41   0.5000  "the interface is lack of space..."
+  17  [ ]  agree  s40   0.5000  "Testing out screen reader to s..."
                                      0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0)
-  18  [ ]  agree  s39   0.5000  "testing if this works when i s..."
+  18  [ ]  agree  s41   0.5000  "the interface is lack of space..."
                                      0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0)
   19  [ ]  agree  s42   0.5000  "There is no clear visual hiera..."
                                      0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0)
@@ -146,28 +146,28 @@ and divisive statements with cross-group comparisons.
                                      0.50/0.50 ( 1/ 1/ 2) |  0.17/0.33 ( 0/ 1/ 4) |  0.30/0.20 ( 2/ 1/ 8)
   22  [ ]  agree  s34   0.4375  "It asks for my email once I’ve..."
                                      0.33/0.67 ( 0/ 1/ 1) |  0.50/0.25 ( 1/ 0/ 2) |  0.67/0.17 ( 3/ 0/ 4)
-  23  [ ]  agree  s22   0.3889  "Polis relies on the participan..."
-                                     0.60/0.40 ( 2/ 1/ 3) |  0.33/0.33 ( 1/ 1/ 4) |  0.18/0.73 ( 1/ 7/ 9)
-  24  [ ]  dis    s13   0.3889  "Polis statements can be too si..."
+  23  [ ]  dis    s13   0.3889  "Polis statements can be too si..."
                                      0.20/0.80 ( 0/ 3/ 3) |  0.17/0.33 ( 0/ 1/ 4) |  0.91/0.09 ( 9/ 0/ 9)
+  24  [ ]  agree  s22   0.3889  "Polis relies on the participan..."
+                                     0.60/0.40 ( 2/ 1/ 3) |  0.33/0.33 ( 1/ 1/ 4) |  0.18/0.73 ( 1/ 7/ 9)
   25  [ ]  agree  s31   0.3750  "Nuance in Polis is created by ..."
                                      0.75/0.25 ( 2/ 0/ 2) |  0.50/0.25 ( 1/ 0/ 2) |  0.50/0.25 ( 1/ 0/ 2)
-  26  [ ]  dis    s24   0.3611  "Polis needs to support transla..."
-                                     0.80/0.20 ( 3/ 0/ 3) |  0.17/0.17 ( 0/ 0/ 4) |  0.70/0.10 ( 6/ 0/ 8)
-  27  [ ]  dis    s5    0.3611  "Tooling for multiple moderator..."
+  26  [ ]  dis    s5    0.3611  "Tooling for multiple moderator..."
                                      0.80/0.20 ( 3/ 0/ 3) |  0.17/0.17 ( 0/ 0/ 4) |  0.50/0.10 ( 4/ 0/ 8)
-  28  [ ]  dis    s10   0.3611  "Comments should follow a narra..."
+  27  [ ]  dis    s10   0.3611  "Comments should follow a narra..."
                                      0.40/0.40 ( 1/ 1/ 3) |  0.17/0.33 ( 0/ 1/ 4) |  0.30/0.30 ( 2/ 2/ 8)
+  28  [ ]  dis    s24   0.3611  "Polis needs to support transla..."
+                                     0.80/0.20 ( 3/ 0/ 3) |  0.17/0.17 ( 0/ 0/ 4) |  0.70/0.10 ( 6/ 0/ 8)
   29  [ ]  dis    s19   0.3556  "Polis feels too abstract and a..."
                                      0.40/0.60 ( 1/ 2/ 3) |  0.17/0.33 ( 0/ 1/ 4) |  0.77/0.23 ( 9/ 2/11)
-  30  [ ]  dis    s9    0.3333  "Due to the 140 character limit..."
-                                     0.20/0.80 ( 0/ 3/ 3) |  0.17/0.33 ( 0/ 1/ 4) |  0.67/0.17 ( 7/ 1/10)
-  31  [ ]  dis    s35   0.3333  "Set a slightly higher characte..."
-                                     0.33/0.67 ( 0/ 1/ 1) |  0.33/0.33 ( 0/ 0/ 1) |  0.60/0.20 ( 2/ 0/ 3)
-  32  [ ]  dis    s2    0.3333  "There's no way to differentiat..."
-                                     0.25/0.50 ( 0/ 1/ 2) |  0.17/0.33 ( 0/ 1/ 4) |  0.60/0.30 ( 5/ 2/ 8)
-  33  [ ]  agree  s0    0.3333  "Polis is perfect just the way ..."
+  30  [ ]  agree  s0    0.3333  "Polis is perfect just the way ..."
                                      0.25/0.75 ( 0/ 2/ 2) |  0.17/0.33 ( 0/ 1/ 4) |  0.10/0.90 ( 0/ 8/ 8)
+  31  [ ]  dis    s2    0.3333  "There's no way to differentiat..."
+                                     0.25/0.50 ( 0/ 1/ 2) |  0.17/0.33 ( 0/ 1/ 4) |  0.60/0.30 ( 5/ 2/ 8)
+  32  [ ]  dis    s9    0.3333  "Due to the 140 character limit..."
+                                     0.20/0.80 ( 0/ 3/ 3) |  0.17/0.33 ( 0/ 1/ 4) |  0.67/0.17 ( 7/ 1/10)
+  33  [ ]  dis    s35   0.3333  "Set a slightly higher characte..."
+                                     0.33/0.67 ( 0/ 1/ 1) |  0.33/0.33 ( 0/ 0/ 1) |  0.60/0.20 ( 2/ 0/ 3)
   34  [ ]  agree  s36   0.3125  "Give participants feedback abo..."
                                      0.67/0.33 ( 1/ 0/ 1) |  0.50/0.25 ( 1/ 0/ 2) |  0.75/0.25 ( 2/ 0/ 2)
   35  [ ]  agree  s38   0.3000  "Fix log in"
@@ -206,16 +206,16 @@ and divisive statements with cross-group comparisons.
                                      0.20/0.80 ( 0/ 3/ 3) |  0.33/0.17 ( 1/ 0/ 4) |  0.73/0.27 ( 7/ 2/ 9)
    8  [ ]  agree  s21   1.9688  "I want to be able to share mor..."
                                      0.50/0.50 ( 1/ 1/ 2) |  0.20/0.60 ( 0/ 2/ 3) |  0.75/0.12 ( 5/ 0/ 6)
-   9  [ ]  agree  s25   1.6200  "I want to be able to make a st..."
-                                     0.40/0.60 ( 1/ 2/ 3) |  0.17/0.50 ( 0/ 2/ 4) |  0.60/0.30 ( 5/ 2/ 8)
-  10  [*]  dis    s0    1.6200  "Polis is perfect just the way ..."
+   9  [*]  dis    s0    1.6200  "Polis is perfect just the way ..."
                                      0.25/0.75 ( 0/ 2/ 2) |  0.17/0.33 ( 0/ 1/ 4) |  0.10/0.90 ( 0/ 8/ 8)
+  10  [ ]  agree  s25   1.6200  "I want to be able to make a st..."
+                                     0.40/0.60 ( 1/ 2/ 3) |  0.17/0.50 ( 0/ 2/ 4) |  0.60/0.30 ( 5/ 2/ 8)
   11  [ ]  dis    s22   1.5868  "Polis relies on the participan..."
                                      0.60/0.40 ( 2/ 1/ 3) |  0.33/0.33 ( 1/ 1/ 4) |  0.18/0.73 ( 1/ 7/ 9)
-  12  [ ]  agree  s35   1.4400  "Set a slightly higher characte..."
-                                     0.33/0.67 ( 0/ 1/ 1) |  0.33/0.33 ( 0/ 0/ 1) |  0.60/0.20 ( 2/ 0/ 3)
-  13  [ ]  agree  s3    1.4400  "Polis user-facing documentatio..."
+  12  [ ]  agree  s3    1.4400  "Polis user-facing documentatio..."
                                      0.50/0.25 ( 1/ 0/ 2) |  0.17/0.33 ( 0/ 1/ 4) |  0.60/0.10 ( 5/ 0/ 8)
+  13  [ ]  agree  s35   1.4400  "Set a slightly higher characte..."
+                                     0.33/0.67 ( 0/ 1/ 1) |  0.33/0.33 ( 0/ 0/ 1) |  0.60/0.20 ( 2/ 0/ 3)
   14  [ ]  agree  s4    1.1901  "There's no way to review previ..."
                                      0.80/0.20 ( 3/ 0/ 3) |  0.17/0.17 ( 0/ 0/ 4) |  0.73/0.27 ( 7/ 2/ 9)
   15  [ ]  agree  s14   1.1852  "Polis should have a "remind me..."
@@ -244,19 +244,19 @@ and divisive statements with cross-group comparisons.
                                      0.50/0.25 ( 1/ 0/ 2) |  0.17/0.33 ( 0/ 1/ 4) |  0.40/0.20 ( 3/ 1/ 8)
   27  [ ]  agree  s16   0.6125  "It sucks that there's no way t..."
                                      0.80/0.20 ( 3/ 0/ 3) |  0.33/0.17 ( 1/ 0/ 4) |  0.58/0.25 ( 6/ 2/10)
-  28  [ ]  agree  s8    0.5625  "Polis needs a way to showcase ..."
-                                     0.80/0.20 ( 3/ 0/ 3) |  0.17/0.17 ( 0/ 0/ 4) |  0.50/0.20 ( 4/ 1/ 8)
-  29  [ ]  agree  s5    0.5625  "Tooling for multiple moderator..."
+  28  [ ]  agree  s5    0.5625  "Tooling for multiple moderator..."
                                      0.80/0.20 ( 3/ 0/ 3) |  0.17/0.17 ( 0/ 0/ 4) |  0.50/0.10 ( 4/ 0/ 8)
-  30  [ ]  agree  s41   0.5000  "the interface is lack of space..."
+  29  [ ]  agree  s8    0.5625  "Polis needs a way to showcase ..."
+                                     0.80/0.20 ( 3/ 0/ 3) |  0.17/0.17 ( 0/ 0/ 4) |  0.50/0.20 ( 4/ 1/ 8)
+  30  [ ]  agree  s39   0.5000  "testing if this works when i s..."
                                      0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0)
-  31  [ ]  agree  s39   0.5000  "testing if this works when i s..."
+  31  [ ]  agree  s40   0.5000  "Testing out screen reader to s..."
                                      0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0)
-  32  [ ]  agree  s40   0.5000  "Testing out screen reader to s..."
+  32  [ ]  agree  s41   0.5000  "the interface is lack of space..."
                                      0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0)
-  33  [ ]  agree  s43   0.5000  "test"
+  33  [ ]  agree  s42   0.5000  "There is no clear visual hiera..."
                                      0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0)
-  34  [ ]  agree  s42   0.5000  "There is no clear visual hiera..."
+  34  [ ]  agree  s43   0.5000  "test"
                                      0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0) |  0.50/0.50 ( 0/ 0/ 0)
   35  [ ]  dis    s1    0.4800  "The prominent display of divis..."
                                      0.80/0.20 ( 3/ 0/ 3) |  0.17/0.50 ( 0/ 2/ 4) |  0.20/0.40 ( 1/ 3/ 8)
@@ -457,23 +457,23 @@ and divisive statements with cross-group comparisons.
    2  [*]  s28   0.8750  0.88  13/ 1/14  0.0083  "Questions that have been 'pass..."
    3  [ ]  s32   0.7500  0.75   5/ 0/ 6  0.2359  "There should be a QR code for ..."
    4  [ ]  s30   0.7273  0.73   7/ 1/ 9  0.2359  "Polis statements are atomic/bi..."
-   5  [ ]  s42   0.6667  0.67   1/ 0/ 1  0.2359  "There is no clear visual hiera..."
+   5  [ ]  s18   0.6667  0.67  11/ 1/16  0.2359  "I am worried bad actors can sw..."
    6  [ ]  s36   0.6667  0.67   5/ 0/ 7  0.2359  "Give participants feedback abo..."
-   7  [ ]  s43   0.6667  0.67   1/ 0/ 1  0.2359  "test"
+   7  [ ]  s37   0.6667  0.67   1/ 0/ 1  0.2359  "Admin option of setting a thre..."
    8  [ ]  s38   0.6667  0.67   5/ 1/ 7  0.2359  "Fix log in"
    9  [ ]  s39   0.6667  0.67   1/ 0/ 1  0.2359  "testing if this works when i s..."
   10  [ ]  s40   0.6667  0.67   1/ 0/ 1  0.2359  "Testing out screen reader to s..."
   11  [ ]  s41   0.6667  0.67   1/ 0/ 1  0.2359  "the interface is lack of space..."
-  12  [ ]  s37   0.6667  0.67   1/ 0/ 1  0.2359  "Admin option of setting a thre..."
-  13  [ ]  s18   0.6667  0.67  11/ 1/16  0.2359  "I am worried bad actors can sw..."
+  12  [ ]  s42   0.6667  0.67   1/ 0/ 1  0.2359  "There is no clear visual hiera..."
+  13  [ ]  s43   0.6667  0.67   1/ 0/ 1  0.2359  "test"
   14  [ ]  s12   0.6471  0.65  10/ 2/15  0.2359  "Polis is a very simple tool to..."
   15  [ ]  s4    0.6111  0.61  10/ 2/16  0.3154  "There's no way to review previ..."
   16  [ ]  s24   0.5882  0.59   9/ 0/15  0.4165  "Polis needs to support transla..."
   17  [ ]  s16   0.5714  0.57  11/ 2/19  0.4584  "It sucks that there's no way t..."
   18  [ ]  s21   0.5625  0.56   8/ 4/14  0.4690  "I want to be able to share mor..."
-  19  [ ]  s34   0.5556  0.56   4/ 1/ 7  0.4690  "It asks for my email once I’ve..."
+  19  [ ]  s13   0.5556  0.56   9/ 4/16  0.4690  "Polis statements can be too si..."
   20  [ ]  s14   0.5556  0.56   9/ 2/16  0.4690  "Polis should have a "remind me..."
-  21  [ ]  s13   0.5556  0.56   9/ 4/16  0.4690  "Polis statements can be too si..."
+  21  [ ]  s34   0.5556  0.56   4/ 1/ 7  0.4690  "It asks for my email once I’ve..."
   22  [ ]  s19   0.5500  0.55  10/ 5/18  0.4690  "Polis feels too abstract and a..."
   23  [ ]  s31   0.5455  0.55   5/ 0/ 9  0.4813  "Nuance in Polis is created by ..."
   24  [ ]  s6    0.5263  0.53   9/ 2/17  0.5577  "It's unclear if Polis' algorit..."
@@ -485,8 +485,8 @@ and divisive statements with cross-group comparisons.
   30  [ ]  s17   0.4444  0.44   7/ 2/16  0.8072  "I have no way to communicate t..."
   31  [ ]  s25   0.4444  0.44   7/ 6/16  0.8072  "I want to be able to make a st..."
   32  [ ]  s3    0.4118  0.41   6/ 2/15  0.8800  "Polis user-facing documentatio..."
-  33  [ ]  s35   0.3750  0.38   2/ 1/ 6  0.8495  "Set a slightly higher characte..."
-  34  [ ]  s2    0.3750  0.38   5/ 4/14  0.9369  "There's no way to differentiat..."
+  33  [ ]  s2    0.3750  0.38   5/ 4/14  0.9369  "There's no way to differentiat..."
+  34  [ ]  s35   0.3750  0.38   2/ 1/ 6  0.8495  "Set a slightly higher characte..."
   35  [ ]  s29   0.3636  0.36   3/ 1/ 9  0.9097  "whether I engage through a tex..."
   36  [ ]  s15   0.3333  0.33   5/ 2/16  0.9996  "The inability to search for st..."
   37  [ ]  s7    0.3125  0.31   4/ 2/14  0.9996  "The Polis website is not compl..."
@@ -502,32 +502,32 @@ and divisive statements with cross-group comparisons.
    2  [ ]  s22   0.5556  0.56   4/ 9/16  0.9999  "Polis relies on the participan..."
    3  [ ]  s25   0.3889  0.39   7/ 6/16  0.9999  "I want to be able to make a st..."
    4  [ ]  s1    0.3529  0.35   4/ 5/15  0.9999  "The prominent display of divis..."
-   5  [ ]  s41   0.3333  0.33   1/ 0/ 1  0.9999  "the interface is lack of space..."
-   6  [ ]  s40   0.3333  0.33   1/ 0/ 1  0.9999  "Testing out screen reader to s..."
+   5  [ ]  s20   0.3333  0.33   8/ 5/16  0.9999  "It's hard to communicate techn..."
+   6  [ ]  s37   0.3333  0.33   1/ 0/ 1  0.9999  "Admin option of setting a thre..."
    7  [ ]  s39   0.3333  0.33   1/ 0/ 1  0.9999  "testing if this works when i s..."
-   8  [ ]  s37   0.3333  0.33   1/ 0/ 1  0.9999  "Admin option of setting a thre..."
-   9  [ ]  s42   0.3333  0.33   1/ 0/ 1  0.9999  "There is no clear visual hiera..."
-  10  [ ]  s20   0.3333  0.33   8/ 5/16  0.9999  "It's hard to communicate techn..."
+   8  [ ]  s40   0.3333  0.33   1/ 0/ 1  0.9999  "Testing out screen reader to s..."
+   9  [ ]  s41   0.3333  0.33   1/ 0/ 1  0.9999  "the interface is lack of space..."
+  10  [ ]  s42   0.3333  0.33   1/ 0/ 1  0.9999  "There is no clear visual hiera..."
   11  [ ]  s43   0.3333  0.33   1/ 0/ 1  0.9999  "test"
-  12  [ ]  s21   0.3125  0.31   8/ 4/14  0.9999  "I want to be able to share mor..."
-  13  [ ]  s2    0.3125  0.31   5/ 4/14  0.9999  "There's no way to differentiat..."
-  14  [ ]  s19   0.3000  0.30  10/ 5/18  0.9999  "Polis feels too abstract and a..."
-  15  [ ]  s9    0.3000  0.30   8/ 5/18  0.9999  "Due to the 140 character limit..."
+  12  [ ]  s2    0.3125  0.31   5/ 4/14  0.9999  "There's no way to differentiat..."
+  13  [ ]  s21   0.3125  0.31   8/ 4/14  0.9999  "I want to be able to share mor..."
+  14  [ ]  s9    0.3000  0.30   8/ 5/18  0.9999  "Due to the 140 character limit..."
+  15  [ ]  s19   0.3000  0.30  10/ 5/18  0.9999  "Polis feels too abstract and a..."
   16  [ ]  s10   0.2941  0.29   3/ 4/15  0.9999  "Comments should follow a narra..."
   17  [ ]  s13   0.2778  0.28   9/ 4/16  0.9999  "Polis statements can be too si..."
-  18  [ ]  s35   0.2500  0.25   2/ 1/ 6  0.9999  "Set a slightly higher characte..."
-  19  [ ]  s23   0.2500  0.25   3/ 3/14  0.9999  "There can be a bias against mi..."
-  20  [ ]  s38   0.2222  0.22   5/ 1/ 7  0.9999  "Fix log in"
-  21  [ ]  s34   0.2222  0.22   4/ 1/ 7  0.9999  "It asks for my email once I’ve..."
+  18  [ ]  s23   0.2500  0.25   3/ 3/14  0.9999  "There can be a bias against mi..."
+  19  [ ]  s35   0.2500  0.25   2/ 1/ 6  0.9999  "Set a slightly higher characte..."
+  20  [ ]  s34   0.2222  0.22   4/ 1/ 7  0.9999  "It asks for my email once I’ve..."
+  21  [ ]  s38   0.2222  0.22   5/ 1/ 7  0.9999  "Fix log in"
   22  [ ]  s7    0.1875  0.19   4/ 2/14  0.9999  "The Polis website is not compl..."
-  23  [ ]  s30   0.1818  0.18   7/ 1/ 9  0.9999  "Polis statements are atomic/bi..."
-  24  [ ]  s29   0.1818  0.18   3/ 1/ 9  0.9999  "whether I engage through a tex..."
+  23  [ ]  s29   0.1818  0.18   3/ 1/ 9  0.9999  "whether I engage through a tex..."
+  24  [ ]  s30   0.1818  0.18   7/ 1/ 9  0.9999  "Polis statements are atomic/bi..."
   25  [ ]  s3    0.1765  0.18   6/ 2/15  0.9999  "Polis user-facing documentatio..."
   26  [ ]  s12   0.1765  0.18  10/ 2/15  0.9999  "Polis is a very simple tool to..."
-  27  [ ]  s17   0.1667  0.17   7/ 2/16  0.9999  "I have no way to communicate t..."
-  28  [ ]  s4    0.1667  0.17  10/ 2/16  0.9999  "There's no way to review previ..."
+  27  [ ]  s4    0.1667  0.17  10/ 2/16  0.9999  "There's no way to review previ..."
+  28  [ ]  s14   0.1667  0.17   9/ 2/16  0.9999  "Polis should have a "remind me..."
   29  [ ]  s15   0.1667  0.17   5/ 2/16  0.9999  "The inability to search for st..."
-  30  [ ]  s14   0.1667  0.17   9/ 2/16  0.9999  "Polis should have a "remind me..."
+  30  [ ]  s17   0.1667  0.17   7/ 2/16  0.9999  "I have no way to communicate t..."
   31  [ ]  s6    0.1579  0.16   9/ 2/17  0.9999  "It's unclear if Polis' algorit..."
   32  [ ]  s16   0.1429  0.14  11/ 2/19  0.9999  "It sucks that there's no way t..."
   33  [ ]  s27   0.1429  0.14   6/ 1/12  0.9999  "I wish statements weren't limi..."
@@ -537,8 +537,8 @@ and divisive statements with cross-group comparisons.
   37  [ ]  s18   0.1111  0.11  11/ 1/16  0.9999  "I am worried bad actors can sw..."
   38  [ ]  s36   0.1111  0.11   5/ 0/ 7  0.9999  "Give participants feedback abo..."
   39  [ ]  s31   0.0909  0.09   5/ 0/ 9  0.9999  "Nuance in Polis is created by ..."
-  40  [ ]  s24   0.0588  0.06   9/ 0/15  0.9999  "Polis needs to support transla..."
-  41  [ ]  s5    0.0588  0.06   7/ 0/15  0.9999  "Tooling for multiple moderator..."
+  40  [ ]  s5    0.0588  0.06   7/ 0/15  0.9999  "Tooling for multiple moderator..."
+  41  [ ]  s24   0.0588  0.06   9/ 0/15  0.9999  "Polis needs to support transla..."
   42  [ ]  s26   0.0556  0.06  15/ 0/16  0.9999  "I like how Polis relies on use..."
   
   === DIVISIVE STATEMENTS ===

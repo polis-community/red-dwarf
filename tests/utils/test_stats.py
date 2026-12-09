@@ -116,7 +116,7 @@ def test_importance_metric_limits_high_extremity_all_pass():
 
 
 # TODO: Use this test to more fully show trends and effects.
-@pytest.mark.skip()
+@pytest.mark.skip(reason="Unfinished: expected values are placeholders.")
 def test_importance_metric_array():
     expected_importances = [0, 7**2]
 
