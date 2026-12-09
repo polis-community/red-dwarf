@@ -690,20 +690,20 @@ class TestPolisBaseClusteredKMeans:
         assert_allclose(sorted(est.cluster_centers_[:, 0]), [200 / 51, 10.0])
 
 
-@pytest.mark.parametrize(
-    "fixture_name", ["above-100-ptpts", "150ptpt-3gp-no-strict-no-meta"]
-)
-def test_polis_base_clustered_kmeans_matches_polis_clojure(fixture_name):
+def test_polis_base_clustered_kmeans_matches_polis_clojure():
     """
     Compare against Polis' Clojure clustering run from a cold start on the same
-    projections. See tests/fixtures/polis-clojure-cold-clustering/README.md.
+    projections, for a conversation where a base cluster empties and nearby points
+    tie. See tests/fixtures/polis-clojure-cold-clustering/README.md; the
+    real-data tests (tests/real_data/) run this for more conversations.
     """
     import json
 
     fixture_dir = "tests/fixtures/polis-clojure-cold-clustering"
-    with open(f"{fixture_dir}/input.json") as f:
-        inputs = json.load(f)[fixture_name]
+    with open(f"{fixture_dir}/projections.json") as f:
+        projections = json.load(f)
     with open(f"{fixture_dir}/clojure-output.json") as f:
-        expected = json.load(f)[fixture_name]
+        expected = json.load(f)
 
-    assert_matches_polis_clojure(inputs["pids"], inputs["xy"], expected)
+    for convo_id, inputs in projections.items():
+        assert_matches_polis_clojure(inputs["pids"], inputs["xy"], expected[convo_id])

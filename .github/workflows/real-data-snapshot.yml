@@ -81,7 +81,7 @@ jobs:
       - name: Cluster with Polis' Clojure
         working-directory: polis/math
         run: >
-          clojure -M "$GITHUB_WORKSPACE/tests/fixtures/polis-clojure-cold-clustering/run_polis_clusters.clj"
+          clojure -M "$GITHUB_WORKSPACE/tests/real_data/run_polis_clusters.clj"
           "$SNAPSHOT/projections.json" "$SNAPSHOT/clojure-output.json"
 
       - name: Write manifest

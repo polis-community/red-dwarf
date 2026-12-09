@@ -19,7 +19,7 @@ Usage, from the repo root:
 
     uv run python -m tests.real_data.snapshot download DIR
     uv run python -m tests.real_data.snapshot project DIR
-    (cd polis/math && clojure -M .../run_polis_clusters.clj DIR/projections.json DIR/clojure-output.json)
+    (cd polis/math && clojure -M /path/to/red-dwarf/tests/real_data/run_polis_clusters.clj DIR/projections.json DIR/clojure-output.json)
     uv run python -m tests.real_data.snapshot manifest DIR --polis-commit SHA
     uv run python -m tests.real_data.snapshot report DIR
 """

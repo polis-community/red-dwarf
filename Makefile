@@ -62,7 +62,7 @@ real-data-snapshot: ## Build the real-data snapshot from live Polis (needs the C
 	rm -rf $(REAL_DATA_SNAPSHOT)
 	$(UV_RUN) python -m tests.real_data.snapshot download $(REAL_DATA_SNAPSHOT)
 	$(UV_RUN) python -m tests.real_data.snapshot project $(REAL_DATA_SNAPSHOT)
-	cd $(POLIS_MATH_DIR) && clojure -M $(abspath tests/fixtures/polis-clojure-cold-clustering/run_polis_clusters.clj) \
+	cd $(POLIS_MATH_DIR) && clojure -M $(abspath tests/real_data/run_polis_clusters.clj) \
 		$(REAL_DATA_SNAPSHOT)/projections.json $(REAL_DATA_SNAPSHOT)/clojure-output.json
 	$(UV_RUN) python -m tests.real_data.snapshot manifest $(REAL_DATA_SNAPSHOT) \
 		--polis-commit $$(git -C $(POLIS_MATH_DIR) rev-parse HEAD)

@@ -1,23 +1,18 @@
 # Polis Clojure clustering, cold start
 
-Output of Polis' own Clojure clustering (`polismath.math.clusters`), run from
-scratch (no `last-clusters`) on fixed participant projections. It's used to check
-that `PolisBaseClusteredKMeans` reproduces the Clojure's base clusters, group
-clusterings for each k, silhouettes and chosen k.
+One conversation cut from the real-data snapshot (see `tests/real_data/`), so the
+default test run checks `PolisClojureKMeans` and `PolisBaseClusteredKMeans`
+against Polis' own Clojure clustering without downloading the snapshot.
 
-- `input.json`: for each fixture, the clustered participant ids and their PCA
-  projections from Red-Dwarf, with axis signs matched to Polis.
-- `clojure-output.json`: base clusters, group clusterings for each k (2 to
-  `max-k-fn`), silhouettes and best k. It follows `conversation.clj` from
-  `:base-clusters` to `:group-clusterings-silhouettes`, without the k-smoother.
+- `projections.json`: Red-Dwarf's projections of the clustered participants, in
+  Polis' axis signs.
+- `clojure-output.json`: Polis' clustering of them from a cold start, by
+  `tests/real_data/run_polis_clusters.clj` at compdemocracy/polis `ae153701f`.
 
-Generated with compdemocracy/polis at `ae153701f`:
+4kaf74ejdk (https://pol.is/4kaf74ejdk, report r4dhywtph4mwxmptbnspp; 408
+clustered participants) is here because it exercises the cases that need exact
+Clojure behavior: a base cluster that empties and is dropped, and two
+participants 1e-16 apart that Polis' distance formula ties.
 
-```sh
-# from the red-dwarf repo root
-uv run python tests/fixtures/polis-clojure-cold-clustering/export_input.py \
-  tests/fixtures/polis-clojure-cold-clustering/input.json
-# from polis/math
-clojure -M /path/to/red-dwarf/tests/fixtures/polis-clojure-cold-clustering/run_polis_clusters.clj \
-  /path/to/input.json /path/to/clojure-output.json
-```
+To refresh, copy this conversation's entries from a snapshot's
+`projections.json` and `clojure-output.json`.
