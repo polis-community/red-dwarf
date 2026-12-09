@@ -4,6 +4,13 @@
 
 ### Fixes
 
+- Restore Polis selector parity: preserve sufficient disagreement statements
+  without a best-agree headline and populate `n-agree` from the original agree
+  count rather than the direction-dependent `n-success`.
+- Add regression tests for those port defects and characterization tests for
+  upstream's best-agree, direction-tie, and no-directional-vote fallback quirks.
+  These legacy quirks remain unchanged; Agora's selection and consensus
+  algorithms are not modified.
 - Replace the old Git-pinned requests-cache with a maintained release and constrain
   the documentation highlighter on Python 3.10 to its compatible API.
 - Preserve unavailable statement moderation as `None` instead of rejecting public
@@ -12,14 +19,6 @@
 - Supplement CSV metadata without discarding CSV statements or moderation fields
   omitted by the public API. Update live compatibility checks for additive math
   fields and the unsupported upstream importance-vote export column.
-
-- Restore Polis selector parity: preserve sufficient disagreement statements
-  without a best-agree headline and populate `n-agree` from the original agree
-  count rather than the direction-dependent `n-success`.
-- Add regression tests for those port defects and characterization tests for
-  upstream's best-agree, direction-tie, and no-directional-vote fallback quirks.
-  These legacy quirks remain unchanged; Agora's selection and consensus
-  algorithms are not modified.
 - Correct `PolisRepnessStatement`, `PolisConsensusStatement`, and the consensus
   result types to use the kebab-case keys (`n-success`, `repful-for`, ...) that
   the data actually carries, matching Polis output.
@@ -28,19 +27,6 @@
 
 ### Changes
 
-- Type-check the `reddwarf` package with [ty](https://docs.astral.sh/ty/) via
-  `make typecheck`, enforced in CI.
-- Split `format_comment_stats()` into typed `format_repness_stats()` and
-  `format_consensus_stats()` helpers. `format_comment_stats()` still dispatches.
-- `ConsensusStatement` and `ConsensusResult` in `reddwarf.utils.consensus` are now
-  aliases of `PolisConsensusStatement` and `PolisConsensus`.
-
-- Return typed insufficient-data outcomes when projected participants cannot form
-  the requested k-means groups. Candidate batches reuse PCA and preserve feasible
-  group counts; automatic group search is capped by projected diversity.
-- `run_kmeans_on_pca_projection()` now returns `AnalysisSuccess` or
-  `AnalysisInsufficientData`, matching `run_pipeline()`. On success, access the
-  clustering payload through `.result`.
 - Re-add Agora implementation with statistical improvements over Polis.
   - Benjamini-Hochberg FDR control for statement selection (replaces heuristic `pick_max`).
   - Simes' p-value combination for repness (valid under positive dependence between probability and representativeness tests).
@@ -50,6 +36,18 @@
 - Add `agora-demo.ipynb` notebook as recommended quickstart.
 - Document Agora implementation in API reference.
 - Position Agora as the recommended default pipeline in README.
+- Return typed insufficient-data outcomes when projected participants cannot form
+  the requested k-means groups. Candidate batches reuse PCA and preserve feasible
+  group counts; automatic group search is capped by projected diversity.
+- `run_kmeans_on_pca_projection()` now returns `AnalysisSuccess` or
+  `AnalysisInsufficientData`, matching `run_pipeline()`. On success, access the
+  clustering payload through `.result`.
+- Type-check the `reddwarf` package with [ty](https://docs.astral.sh/ty/) via
+  `make typecheck`, enforced in CI.
+- Split `format_comment_stats()` into typed `format_repness_stats()` and
+  `format_consensus_stats()` helpers. `format_comment_stats()` still dispatches.
+- `ConsensusStatement` and `ConsensusResult` in `reddwarf.utils.consensus` are now
+  aliases of `PolisConsensusStatement` and `PolisConsensus`.
 
 ### Chores
 
