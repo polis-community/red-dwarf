@@ -1,14 +1,19 @@
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
 from numpy.typing import NDArray
 
 from reddwarf.types.polis import (
     ParticipantId,
+    PolisBaseClusterKeys,
     PolisBaseClusters,
     PolisGroupCluster,
     PolisGroupClusterExpanded,
+    PolisVotesBaseEntry,
 )
+
+if TYPE_CHECKING:
+    from reddwarf.implementations.base import PolisClusteringResult
 
 ## POLISMATH HELPERS
 #
@@ -223,3 +228,86 @@ def get_corrected_centroid_guesses(
     ]
 
     return corrected_centroids
+
+
+def to_polis_base_cluster_keys(
+    result: "PolisClusteringResult",
+    *,
+    flip_x: bool = False,
+    flip_y: bool = False,
+) -> PolisBaseClusterKeys:
+    """
+    Build the Polis math keys that refer to base clusters, for Polis-compatible frontends.
+
+    Uses the base clusters from `run_clustering(..., base_clusters=True)`. For any
+    other result, each clustered participant becomes its own base cluster.
+    Participants who weren't clustered are in no base cluster, as in Polis.
+
+    Args:
+        result (PolisClusteringResult): A successful Polis-compatible pipeline result.
+        flip_x (bool): Flip the sign of x coordinates, to match the sign convention used for the `pca` key.
+        flip_y (bool): Flip the sign of y coordinates, to match the sign convention used for the `pca` key.
+
+    Returns:
+        keys (PolisBaseClusterKeys): Values for the `base-clusters`, `group-clusters`, `votes-base` and `bidToPid` keys.
+    """
+    from reddwarf.sklearn.cluster import PolisBaseClusteredKMeans
+
+    clustered = result.participants_df.loc[result.participants_df["to_cluster"], :]
+    pids = clustered.index.to_list()
+    signs = np.array([-1.0 if flip_x else 1.0, -1.0 if flip_y else 1.0])
+    xy = clustered[["x", "y"]].to_numpy(dtype=float) * signs
+    group_labels = clustered["cluster_id"].astype(int).to_numpy()
+
+    if isinstance(result.clusterer, PolisBaseClusteredKMeans):
+        base_labels = result.clusterer.base_labels_
+    else:
+        base_labels = np.arange(len(pids))
+    n_base = int(base_labels.max()) + 1 if len(pids) else 0
+
+    members: list[list[ParticipantId]] = [[] for _ in range(n_base)]
+    for pid, bid in zip(pids, base_labels):
+        members[bid].append(pid)
+    counts = np.bincount(base_labels, minlength=n_base)
+    centers = np.zeros((n_base, 2))
+    np.add.at(centers, base_labels, xy)
+    centers /= np.maximum(counts, 1)[:, None]
+
+    base_group = np.zeros(n_base, dtype=int)
+    base_group[base_labels] = group_labels
+
+    group_clusters: list[PolisGroupCluster] = [
+        {
+            "id": int(gid),
+            "members": [int(bid) for bid in np.flatnonzero(base_group == gid)],
+            "center": tuple(xy[group_labels == gid].mean(axis=0).tolist()),
+        }
+        for gid in np.unique(group_labels)
+    ]
+
+    votes = result.raw_vote_matrix.loc[pids, :]
+    votes_base: dict[Any, PolisVotesBaseEntry] = {}
+    for tid in votes.columns:
+        column = votes[tid].to_numpy(dtype=float)
+        tally = {
+            key: np.bincount(base_labels[mask], minlength=n_base).tolist()
+            for key, mask in (
+                ("A", column == 1),
+                ("D", column == -1),
+                ("S", ~np.isnan(column)),
+            )
+        }
+        votes_base[tid] = {"A": tally["A"], "D": tally["D"], "S": tally["S"]}
+
+    return {
+        "base-clusters": {
+            "id": list(range(n_base)),
+            "members": members,
+            "x": centers[:, 0].tolist(),
+            "y": centers[:, 1].tolist(),
+            "count": counts.tolist(),
+        },
+        "group-clusters": group_clusters,
+        "votes-base": votes_base,
+        "bidToPid": members,
+    }

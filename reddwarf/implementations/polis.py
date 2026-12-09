@@ -24,6 +24,7 @@ def run_pipeline(
     confidence: float = 0.9,
     consensus_mode: Literal["standard", "legacy"] = "legacy",
     candidate_group_counts: None = None,
+    base_clusters: bool = False,
 ) -> base.TypedPolisClusteringResult: ...
 
 
@@ -47,6 +48,7 @@ def run_pipeline(
     consensus_mode: Literal["standard", "legacy"] = "legacy",
     *,
     candidate_group_counts: Literal["all"] | list[int],
+    base_clusters: bool = False,
 ) -> base.TypedPolisKMeansCandidatesResult: ...
 
 
@@ -69,6 +71,7 @@ def run_pipeline(
     confidence: float = 0.9,
     consensus_mode: Literal["standard", "legacy"] = "legacy",
     candidate_group_counts: base.CandidateGroupCounts = None,
+    base_clusters: bool = False,
 ) -> base.TypedPolisPipelineResult: ...
 
 
@@ -90,6 +93,7 @@ def run_pipeline(
     confidence: float = 0.9,
     consensus_mode: Literal["standard", "legacy"] = "legacy",
     candidate_group_counts: base.CandidateGroupCounts = None,
+    base_clusters: bool = False,
 ) -> base.TypedPolisPipelineResult:
     return base.run_pipeline(
         votes=[dict(vote) for vote in votes],
@@ -109,6 +113,7 @@ def run_pipeline(
         confidence=confidence,
         consensus_mode=consensus_mode,
         candidate_group_counts=candidate_group_counts,
+        base_clusters=base_clusters,
     )
 
 

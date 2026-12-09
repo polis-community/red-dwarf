@@ -71,6 +71,16 @@
   `scikit-learn>=1.5.0` (was 1.1.0), `pydantic>=2.0` (was 1.10.0), and
   `requests-ratelimiter>=0.4.1` (was 0.4.0). The old minimums failed on import
   or in k-means.
+- Add opt-in Polis-style base clustering to the Polis-compatible pipeline with
+  `run_clustering(..., base_clusters=True)`, via the new `PolisBaseClusteredKMeans`
+  estimator. Participants are grouped into up to 100 base clusters, and opinion
+  groups are found from the base-cluster centers weighted by member count, as in
+  Polis. Started from scratch, it matches Polis' Clojure clustering exactly on the
+  same projections. Polis' warm start and group-count smoothing between runs aren't
+  reproduced. The default is unchanged.
+- Add `polismath.to_polis_base_cluster_keys()` to export the `base-clusters`,
+  `group-clusters`, `votes-base` and `bidToPid` keys read by Polis-compatible
+  frontends. Without base clustering, each participant is its own base cluster.
 
 ### Chores
 

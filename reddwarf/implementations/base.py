@@ -556,6 +556,7 @@ def run_pipeline(
     confidence: float = 0.9,
     consensus_mode: Literal["standard", "legacy"] = "standard",
     candidate_group_counts: None = None,
+    base_clusters: bool = False,
 ) -> TypedPolisClusteringResult: ...
 
 
@@ -579,6 +580,7 @@ def run_pipeline(
     consensus_mode: Literal["standard", "legacy"] = "standard",
     *,
     candidate_group_counts: Literal["all"] | list[int],
+    base_clusters: bool = False,
 ) -> TypedPolisKMeansCandidatesResult: ...
 
 
@@ -601,6 +603,7 @@ def run_pipeline(
     confidence: float = 0.9,
     consensus_mode: Literal["standard", "legacy"] = "standard",
     candidate_group_counts: CandidateGroupCounts = None,
+    base_clusters: bool = False,
 ) -> TypedPolisPipelineResult: ...
 
 
@@ -622,12 +625,13 @@ def run_pipeline(
     confidence: float = 0.9,
     consensus_mode: Literal["standard", "legacy"] = "standard",
     candidate_group_counts: CandidateGroupCounts = None,
+    base_clusters: bool = False,
 ) -> TypedPolisPipelineResult:
     """
     An essentially feature-complete implementation of the Polis clustering algorithm.
 
     Still missing:
-        - base-cluster calculations (so can't match output of conversations larger than 100 participants),
+        - base-cluster calculations by default (opt in with `base_clusters=True`; still no warm start between runs),
         - k-smoothing, which holds back k-value (group count) until re-calculated 3 consecutive times,
         - some advanced participant filtering that involves past state (you can use keep_participant_ids to mimic manually).
 
@@ -648,6 +652,7 @@ def run_pipeline(
         confidence (float): Percent confidence interval (in decimal), within which selected statements are deemed significant
         pick_max (int): Max number of statements selected for consensus (per direction) and representative (per group).
         candidate_group_counts ("all" | list[int]): Return one forced-k result per candidate group count after reusing the PCA projection.
+        base_clusters (bool): Cluster groups from up to 100 base clusters, as Polis does, instead of directly from participants. Also caps the group count like Polis does. Requires the kmeans clusterer. See: PolisBaseClusteredKMeans.
 
 
     Returns:
@@ -658,6 +663,10 @@ def run_pipeline(
         raise ValueError(
             "force_group_count and candidate_group_counts cannot both be set"
         )
+    if base_clusters and candidate_group_counts is not None:
+        raise ValueError("base_clusters and candidate_group_counts cannot both be set")
+    if base_clusters and clusterer != "kmeans":
+        raise ValueError("base_clusters is only supported with the kmeans clusterer")
 
     reason = get_insufficient_data_reason(
         votes=votes,
@@ -726,6 +735,7 @@ def run_pipeline(
         pick_max=pick_max,
         confidence=confidence,
         consensus_mode=consensus_mode,
+        base_clusters=base_clusters,
     )
 
 
@@ -746,6 +756,7 @@ def _run_single_pipeline(
     pick_max: int = 5,
     confidence: float = 0.9,
     consensus_mode: Literal["standard", "legacy"] = "standard",
+    base_clusters: bool = False,
 ) -> TypedPolisClusteringResult:
     raw_vote_matrix = generate_raw_matrix(votes=votes)
 
@@ -800,6 +811,7 @@ def _run_single_pipeline(
         force_group_count=force_group_count,
         init_centers=init_centers,
         random_state=random_state,
+        base_clusters=base_clusters,
         **clusterer_kwargs,
     )
 

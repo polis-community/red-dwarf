@@ -100,16 +100,21 @@ The Polis platform first compresses participant projections into up to 100 **bas
 by default, then discovers opinion groups from their weighted centers. This is a
 scaling approximation, not just a way to draw fewer dots.
 
-Red-Dwarf currently discovers opinion groups directly from participant projections.
-It does not need this intermediate compression to run analysis, and keeping
-participants separate avoids losing that detail before group discovery. The
-tradeoffs are potentially more computation and no claim of matching Polis's
-larger-conversation results; those parity tests remain skipped.
+By default, Red-Dwarf discovers opinion groups directly from participant
+projections. It does not need this intermediate compression to run analysis, and
+keeping participants separate avoids losing that detail before group discovery.
 
-The eventual plan is optional **display buckets**, created *after* opinion-group
-discovery and before export/rendering. They would reduce the number of points
-drawn without changing group memberships or analysis statistics. This is not
-implemented yet, and would not reproduce Polis's computational base clustering.
+The Polis-compatible pipeline can opt in to Polis-style base clustering with
+`run_clustering(..., base_clusters=True)`. Started from scratch, it matches Polis's
+Clojure clustering exactly on the same projections. Polis also carries clustering
+state from previous runs, and Red-Dwarf doesn't, so results above 100 participants
+can still differ somewhat from what Polis shows. The Agora enhanced pipeline
+doesn't support base clustering.
+
+To feed Polis-compatible frontends, `reddwarf.utils.polismath.to_polis_base_cluster_keys()`
+exports the `base-clusters`, `group-clusters`, `votes-base` and `bidToPid` keys
+from either kind of Polis-compatible result. Without base clustering, each
+participant becomes its own base cluster.
 
 Agora enhanced roadmap: cleaner input/output APIs, improved default algorithms, reduced DataFrame complexity, and richer outputs.
 

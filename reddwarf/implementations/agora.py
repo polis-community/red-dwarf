@@ -181,6 +181,10 @@ def run_pipeline(
         AnalysisSuccess or AnalysisInsufficientData. On success, `result` contains either
         AgoraClusteringResult or KMeansCandidatesResult when candidate_group_counts is set.
     """
+    if kwargs.get("base_clusters"):
+        raise ValueError(
+            "base_clusters is only supported by the Polis-compatible pipeline"
+        )
     base_pipeline_result = base.run_pipeline(
         candidate_group_counts=candidate_group_counts, **kwargs
     )
