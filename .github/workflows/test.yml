@@ -65,3 +65,28 @@ jobs:
 
       - name: Test notebooks
         run: make test-nb
+
+  test-lowest:
+    # Install every direct dependency at the minimum version pyproject.toml
+    # allows, to check those floors are true.
+    name: Test (lowest dependency versions)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          python-version: "3.10"
+          cache-dependency-glob: |
+            **/pyproject.toml
+          cache-suffix: lowest
+
+      - name: Install lowest direct dependencies
+        run: |
+          uv venv
+          uv pip install --resolution lowest-direct --editable ".[all,dev]"
+
+      - name: Test with pytest
+        # Old dependencies emit deprecation warnings against newer transitive
+        # ones. They aren't ours to fix, so report rather than fail on them.
+        run: uv run --no-sync pytest -p no:nbmake -W default

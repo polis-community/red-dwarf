@@ -67,6 +67,10 @@
   `UnboundLocalError`; `get_reducer()` silently fell back to PCA.
 - Passing `clusterer_kwargs` with the `kmeans` clusterer now emits a `UserWarning`,
   since those arguments are ignored. Behavior is otherwise unchanged.
+- Raise minimum dependency versions to ones the test suite passes on:
+  `scikit-learn>=1.5.0` (was 1.1.0), `pydantic>=2.0` (was 1.10.0), and
+  `requests-ratelimiter>=0.4.1` (was 0.4.0). The old minimums failed on import
+  or in k-means.
 
 ### Chores
 
@@ -85,6 +89,11 @@
   and a weekly CI job that runs the network tests against live Polis.
 - Test on every supported Python, 3.10 through 3.15, and add Python version
   classifiers and a README badge listing them.
+- Add a CI job that tests at the lowest allowed dependency versions.
+- Enable branch coverage.
+- Define dev dependencies once: the `dev` dependency group now points at the
+  `[all,dev]` extras instead of repeating them.
+- Update GitHub Actions to current major versions.
 
    [#115]: https://github.com/polis-community/red-dwarf/pull/115
 

@@ -10,3 +10,7 @@
 - [ ] return comment priorities in polis implementation
 - [ ] add `print_consensus()` helper function.
 - [ ] figure out why small-with-meta isn't working
+- [ ] confirm minimum dependency versions (see `test-lowest` job in `.github/workflows/test.yml`)
+    - CI only covers `.[all,dev]`, where hdbscan forces scikit-learn>=1.6. The core-only install (no extras) can still resolve scikit-learn 1.5.
+    - pandas 1.5 and scikit-learn <1.4 were built for numpy 1.x and crash on import alongside numpy 2, which nothing prevents. Decide whether to raise floors to numpy-2-compatible releases (pandas>=2.2.2, scikit-learn>=1.4.2) or accept it.
+    - The rest of the core floors (pandas 1.5, requests 2.28, requests-cache 1.3.2, fake-useragent 1.4) passed with numpy<2, but only on Python 3.10.
