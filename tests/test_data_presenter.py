@@ -148,6 +148,11 @@ def test_generate_figure_polis(shown_figures, small_convo_result):
     assert ax.xaxis_inverted()
 
 
+# seaborn 0.13.2's heatmap calls Colormap.set_bad, which matplotlib 3.11 plans to
+# deprecate. Not ours to fix; drop this once seaborn stops calling it.
+@pytest.mark.filterwarnings(
+    "ignore:The set_bad function will be deprecated:PendingDeprecationWarning"
+)
 def test_generate_vote_heatmap(shown_figures):
     votes = pd.DataFrame([[1, -1, None], [0, 1, 1]], dtype=float)
     generate_vote_heatmap(votes)
