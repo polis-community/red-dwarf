@@ -3,10 +3,12 @@ import pytest
 from numpy.testing import assert_array_almost_equal, assert_array_equal
 from pandas._testing import assert_dict_equal
 from pandas.testing import assert_frame_equal
+from sklearn.decomposition import PCA
 
 from reddwarf.data_loader import Loader
 from reddwarf.implementations.base import AnalysisOutcome, run_pipeline
 from reddwarf.implementations.polis import run_clustering
+from reddwarf.sklearn.cluster import PolisKMeans
 from reddwarf.types.polis import PolisRepness
 from reddwarf.utils import matrix, polismath, stats
 from reddwarf.utils import matrix as MatrixUtils
@@ -120,6 +122,7 @@ def test_run_pipeline_with_string_statement_ids(polis_convo_data):
     expected = math_data["group-aware-consensus"]
     assert_dict_equal(calculated, expected)
 
+    assert isinstance(result.reducer, PCA)
     assert pytest.approx(result.reducer.components_[0]) == math_data["pca"]["comps"][0]
     assert pytest.approx(result.reducer.components_[1]) == math_data["pca"]["comps"][1]
     assert pytest.approx(result.reducer.mean_) == math_data["pca"]["center"]
@@ -154,7 +157,7 @@ def test_run_pipeline_with_string_statement_ids(polis_convo_data):
         result.participants_df["to_cluster"], :
     ]
     calculated_cluster_labels = clustered_participants_df["cluster_id"].values
-    assert_array_equal(calculated_cluster_labels, expected_cluster_labels)  # type:ignore
+    assert_array_equal(calculated_cluster_labels, expected_cluster_labels)
 
     # Check extremity calculation
     expected = math_data["pca"]["comment-extremity"]
@@ -203,9 +206,8 @@ def test_clustering_reproducibility_with_string_ids(polis_convo_data):
     assert cluster_run_1.outcome == AnalysisOutcome.SUCCESS
     cluster_run_1 = cluster_run_1.result
 
-    centers_1 = (
-        cluster_run_1.clusterer.cluster_centers_ if cluster_run_1.clusterer else None
-    )
+    assert isinstance(cluster_run_1.clusterer, PolisKMeans)
+    centers_1 = cluster_run_1.clusterer.cluster_centers_
 
     cluster_run_2 = run_clustering(
         votes=loader.votes_data,
@@ -215,12 +217,8 @@ def test_clustering_reproducibility_with_string_ids(polis_convo_data):
     assert cluster_run_2.outcome == AnalysisOutcome.SUCCESS
     cluster_run_2 = cluster_run_2.result
 
-    centers_1 = (
-        cluster_run_1.clusterer.cluster_centers_ if cluster_run_1.clusterer else []
-    )
-    centers_2 = (
-        cluster_run_2.clusterer.cluster_centers_ if cluster_run_2.clusterer else []
-    )
+    assert isinstance(cluster_run_2.clusterer, PolisKMeans)
+    centers_2 = cluster_run_2.clusterer.cluster_centers_
     assert len(centers_1) == len(centers_2)
     assert_array_equal(centers_1, centers_2)
 
@@ -234,6 +232,8 @@ def test_clustering_reproducibility_with_string_ids(polis_convo_data):
             ["x", "y", "cluster_id"],
         ],
     )
+    assert isinstance(cluster_run_1.reducer, PCA)
+    assert isinstance(cluster_run_2.reducer, PCA)
     assert (
         cluster_run_1.reducer.components_.tolist()
         == cluster_run_2.reducer.components_.tolist()

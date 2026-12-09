@@ -38,17 +38,21 @@ class PolisBaseClusters(TypedDict):
     count: list[int]
 
 
-class PolisRepnessStatement(TypedDict):
-    tid: int
-    n_success: int
-    n_trials: int
-    p_success: float
-    p_test: float
-    repness: float
-    repness_test: float
-    repful_for: Literal["agree", "disagree"]
-    best_agree: NotRequired[bool]
-    n_agree: NotRequired[int]
+PolisRepnessStatement = TypedDict(
+    "PolisRepnessStatement",
+    {
+        "tid": StatementId,
+        "n-success": int,
+        "n-trials": int,
+        "p-success": float,
+        "p-test": float,
+        "repness": float,
+        "repness-test": float,
+        "repful-for": Literal["agree", "disagree"],
+        "best-agree": NotRequired[bool],
+        "n-agree": NotRequired[int],
+    },
+)
 
 
 # polismath uses str, but int/GroupId probably makes more sense to use.
@@ -71,12 +75,16 @@ class PolisPCA(TypedDict):
     comment_extremity: list[float]
 
 
-class PolisConsensusStatement(TypedDict):
-    tid: StatementId
-    n_success: int
-    n_trials: int
-    p_success: float
-    p_test: float
+PolisConsensusStatement = TypedDict(
+    "PolisConsensusStatement",
+    {
+        "tid": StatementId,
+        "n-success": int,
+        "n-trials": int,
+        "p-success": float,
+        "p-test": float,
+    },
+)
 
 
 class PolisConsensus(TypedDict):

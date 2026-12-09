@@ -1,47 +1,31 @@
-from typing import TypedDict
+from collections.abc import Sequence
+from typing import Literal, TypeAlias
 
 import numpy as np
 import pandas as pd
 
+from reddwarf.types import Id
 from reddwarf.types.agora import RankedConsensusResult, RankedConsensusStatement
+from reddwarf.types.polis import PolisConsensus, PolisConsensusStatement
 from reddwarf.utils.matrix import VoteMatrix
 from reddwarf.utils.stats import (
     apply_bh_with_vote_filter,
     calculate_comment_statistics,
-    format_comment_stats,
+    format_consensus_stats,
     is_significant,
     votes,
     z_to_pvalue,
 )
 
-
-class ConsensusStatement(TypedDict):
-    """
-    A dictionary representing a consensus statement with its statistics.
-    """
-
-    tid: int
-    n_success: int
-    n_trials: int
-    p_success: float
-    p_test: float
-    cons_for: str
-
-
-class ConsensusResult(TypedDict):
-    """
-    A dictionary containing lists of consensus statements for agreement and disagreement.
-    """
-
-    agree: list[ConsensusStatement]
-    disagree: list[ConsensusStatement]
+ConsensusStatement: TypeAlias = PolisConsensusStatement
+ConsensusResult: TypeAlias = PolisConsensus
 
 
 # TODO: Allow setting `pick_max`, `prob_threshold`, or `confidence`` to `None` in
 # order to avoid filtering by that measure.
 def select_consensus_statements(
     vote_matrix: VoteMatrix,
-    mod_out_statement_ids: list[int] = [],
+    mod_out_statement_ids: Sequence[Id] = [],
     pick_max=5,
     prob_threshold: float = 0.5,
     confidence: float = 0.9,
@@ -109,28 +93,28 @@ def select_consensus_statements(
     df["consensus_disagree_rank"] = disagree_candidates["consensus_disagree_rank"]
 
     # Select top N agree/disagree statements
+    top_agree: list[PolisConsensusStatement]
+    top_disagree: list[PolisConsensusStatement]
     if agree_candidates.empty:
         top_agree = []
     else:
         top_agree = [
-            # Drop the cons-for key from final output.
-            {k: v for k, v in st.items() if k != "cons-for"}
-            for st in agree_candidates.sort_values("consensus_agree_rank")
+            format_consensus_stats(row)
+            for _, row in agree_candidates.sort_values("consensus_agree_rank")
             .head(pick_max)
             .reset_index()
-            .apply(format_comment_stats, axis=1)
+            .iterrows()
         ]
 
     if disagree_candidates.empty:
         top_disagree = []
     else:
         top_disagree = [
-            # Drop the cons-for key from final output.
-            {k: v for k, v in st.items() if k != "cons-for"}
-            for st in disagree_candidates.sort_values("consensus_disagree_rank")
+            format_consensus_stats(row)
+            for _, row in disagree_candidates.sort_values("consensus_disagree_rank")
             .head(pick_max)
             .reset_index()
-            .apply(format_comment_stats, axis=1)
+            .iterrows()
         ]
 
     return {
@@ -141,7 +125,7 @@ def select_consensus_statements(
 
 def rank_consensus_statements(
     vote_matrix: VoteMatrix,
-    mod_out_statement_ids: list[int] = [],
+    mod_out_statement_ids: Sequence[Id] = [],
     fdr_rate: float = 0.10,
 ) -> RankedConsensusResult:
     """
@@ -149,7 +133,7 @@ def rank_consensus_statements(
 
     Args:
         vote_matrix (VoteMatrix): The full raw vote matrix.
-        mod_out_statement_ids (list[int]): Statements to ignore.
+        mod_out_statement_ids (Sequence[Id]): Statements to ignore.
         fdr_rate (float): False discovery rate for BH procedure.
 
     Returns:
@@ -181,10 +165,10 @@ def rank_consensus_statements(
         df: pd.DataFrame,
         z_col: str,
         effect_col: str,
-        direction: str,
+        direction: Literal["agree", "disagree"],
     ) -> list[RankedConsensusStatement]:
-        p_values = z_to_pvalue(df[z_col].values)
-        effect_sizes = df[effect_col].values
+        p_values = z_to_pvalue(df[z_col].to_numpy())
+        effect_sizes = df[effect_col].to_numpy()
 
         has_votes = (df["na"].values > 0) | (df["nd"].values > 0)
         selected_mask, adjusted = apply_bh_with_vote_filter(

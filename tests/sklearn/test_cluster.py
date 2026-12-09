@@ -12,13 +12,13 @@ class TestPolisKMeans:
     @pytest.fixture
     def simple_data(self):
         """Generate simple clustered data for testing."""
-        X, y = make_blobs(n_samples=100, centers=3, n_features=2, random_state=42)  # type: ignore
+        X, y = make_blobs(n_samples=100, centers=3, n_features=2, random_state=42)
         return X, y
 
     @pytest.fixture
     def complex_data(self):
         """Generate more complex clustered data."""
-        X, y = make_blobs(n_samples=200, centers=5, n_features=4, random_state=123)  # type: ignore
+        X, y = make_blobs(n_samples=200, centers=5, n_features=4, random_state=123)
         return X, y
 
     def test_initialization_default_params(self):
@@ -192,7 +192,7 @@ class TestPolisKMeans:
         """Test that unsupported init strategy raises error with valid options."""
         X, _ = simple_data
         pkm = PolisKMeans(n_clusters=3, init="k-means++")
-        pkm._init_strategy = "invalid"  # Bypass __init__ validation
+        pkm._init_strategy = "invalid"  # ty: ignore[invalid-assignment] # Bypass __init__ validation
 
         with pytest.raises(
             ValueError, match=r"Unsupported init strategy.*k-means\+\+.*random.*polis"
@@ -343,7 +343,7 @@ class TestPolisKMeans:
 
     def test_higher_dimensional_data(self):
         """Test with higher dimensional data."""
-        X, _ = make_blobs(n_samples=150, centers=4, n_features=10, random_state=42)  # type: ignore
+        X, _ = make_blobs(n_samples=150, centers=4, n_features=10, random_state=42)
         pkm = PolisKMeans(n_clusters=4, random_state=42)
         pkm.fit(X)
 
@@ -370,13 +370,13 @@ class TestBestPolisKMeans:
     @pytest.fixture
     def simple_data(self):
         """Generate simple clustered data for testing."""
-        X, y = make_blobs(n_samples=100, centers=3, n_features=2, random_state=42)  # type: ignore
+        X, y = make_blobs(n_samples=100, centers=3, n_features=2, random_state=42)
         return X, y
 
     @pytest.fixture
     def complex_data(self):
         """Generate more complex clustered data."""
-        X, y = make_blobs(n_samples=200, centers=5, n_features=4, random_state=123)  # type: ignore
+        X, y = make_blobs(n_samples=200, centers=5, n_features=4, random_state=123)
         return X, y
 
     def test_initialization_default_params(self):

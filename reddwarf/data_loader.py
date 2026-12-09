@@ -4,6 +4,7 @@ from datetime import timedelta
 from io import StringIO
 
 from fake_useragent import UserAgent
+from requests.structures import CaseInsensitiveDict
 from requests_ratelimiter import LimiterSession, SQLiteBucket
 
 from reddwarf.data_exporter import Exporter
@@ -178,9 +179,7 @@ class Loader:
             )
         else:
             self.session = LimiterSession(per_second=5)
-        self.session.headers = {
-            "User-Agent": ua.random,
-        }
+        self.session.headers = CaseInsensitiveDict({"User-Agent": ua.random})
 
     def get_polis_export_directory_url(self, report_id):
         """
@@ -286,7 +285,7 @@ class Loader:
         comments_csv = r.text
         reader = csv.DictReader(StringIO(comments_csv))
         self.comments_data = [
-            Statement(**c).model_dump(mode="json") for c in list(reader)
+            Statement.model_validate(c).model_dump(mode="json") for c in reader
         ]
 
     def load_remote_export_data_votes(self, directory_url):
@@ -382,7 +381,7 @@ class Loader:
             else:
                 raise ValueError("Unknown file type")
 
-    def load_file_data_votes(self, file=None):
+    def load_file_data_votes(self, file: str):
         """
         Load vote data from a local JSON file.
 
@@ -395,7 +394,7 @@ class Loader:
         votes_data = [Vote(**vote).model_dump(mode="json") for vote in votes_data]
         self.votes_data = votes_data
 
-    def load_file_data_comments(self, file=None):
+    def load_file_data_comments(self, file: str):
         """
         Load statement/comment data from a local JSON file.
 
@@ -408,7 +407,7 @@ class Loader:
         comments_data = [Statement(**c).model_dump(mode="json") for c in comments_data]
         self.comments_data = comments_data
 
-    def load_file_data_conversation(self, file=None):
+    def load_file_data_conversation(self, file: str):
         """
         Load conversation metadata from a local JSON file.
 
@@ -420,7 +419,7 @@ class Loader:
 
         self.conversation_data = convo_data
 
-    def load_file_data_math(self, file=None):
+    def load_file_data_math(self, file: str):
         """
         Load mathematical analysis data from a local JSON file.
 
@@ -546,7 +545,7 @@ class Loader:
         for item in self.votes_data:
             item["vote"] = -item["vote"]
 
-    def load_api_data_votes(self, last_participant_id=None):
+    def load_api_data_votes(self, last_participant_id: int):
         """
         Load individual participant votes from the Polis API.
 

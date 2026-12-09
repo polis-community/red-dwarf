@@ -108,4 +108,7 @@ def test_get_corrected_centroid_guesses_base_clusters_unflip_y(mock_math_data):
 
 def test_get_corrected_centroid_guesses_unknown_source(mock_math_data):
     with pytest.raises(ValueError, match="Unknown source 'invalid-source'"):
-        get_corrected_centroid_guesses(mock_math_data, source="invalid-source")
+        get_corrected_centroid_guesses(
+            mock_math_data,
+            source="invalid-source",  # ty: ignore[invalid-argument-type]
+        )

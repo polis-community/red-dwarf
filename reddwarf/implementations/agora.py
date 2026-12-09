@@ -1,9 +1,12 @@
+from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Literal, overload
 
 import pandas as pd
 from pandas import DataFrame
 
 from reddwarf.implementations import base
+from reddwarf.types import Id
 from reddwarf.types.agora import RankedConsensusResult, RankedRepnessStatement
 from reddwarf.utils.clusterer.base import ClustererModel
 from reddwarf.utils.consensus import rank_consensus_statements
@@ -90,7 +93,7 @@ def compute_effective_agreement_gac(
 def _build_agora_result(
     *,
     base_result: base.PolisClusteringResult,
-    mod_out_statement_ids: list[int],
+    mod_out_statement_ids: Sequence[Id],
     fdr_rate: float,
 ) -> AgoraClusteringResult:
     ranked_repness = rank_representative_statements(
@@ -131,8 +134,37 @@ def _build_agora_result(
     )
 
 
+@overload
 def run_pipeline(
     fdr_rate: float = 0.10,
+    *,
+    candidate_group_counts: None = None,
+    **kwargs,
+) -> TypedAgoraClusteringResult: ...
+
+
+@overload
+def run_pipeline(
+    fdr_rate: float = 0.10,
+    *,
+    candidate_group_counts: Literal["all"] | list[int],
+    **kwargs,
+) -> TypedAgoraKMeansCandidatesResult: ...
+
+
+@overload
+def run_pipeline(
+    fdr_rate: float = 0.10,
+    *,
+    candidate_group_counts: base.CandidateGroupCounts = None,
+    **kwargs,
+) -> TypedAgoraPipelineResult: ...
+
+
+def run_pipeline(
+    fdr_rate: float = 0.10,
+    *,
+    candidate_group_counts: base.CandidateGroupCounts = None,
     **kwargs,
 ) -> TypedAgoraPipelineResult:
     """
@@ -149,7 +181,9 @@ def run_pipeline(
         AnalysisSuccess or AnalysisInsufficientData. On success, `result` contains either
         AgoraClusteringResult or KMeansCandidatesResult when candidate_group_counts is set.
     """
-    base_pipeline_result = base.run_pipeline(**kwargs)
+    base_pipeline_result = base.run_pipeline(
+        candidate_group_counts=candidate_group_counts, **kwargs
+    )
     if base_pipeline_result.outcome == base.AnalysisOutcome.INSUFFICIENT_DATA:
         return base_pipeline_result
 

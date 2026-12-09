@@ -389,7 +389,7 @@ def test_group_aware_consensus_uses_geometric_mean():
     # All participants agree on the statement.
     vote_matrix = pd.DataFrame(
         {0: [1, 1, 1, 1, 1, 1]},
-        index=[0, 1, 2, 3, 4, 5],
+        index=pd.Index([0, 1, 2, 3, 4, 5]),
     )
     # 2 groups of 3 participants each
     cluster_labels_2 = [0, 0, 0, 1, 1, 1]
@@ -534,7 +534,7 @@ def test_consensus_standard_small_group_unanimous():
     """Standard mode: two groups both unanimously agree → consensus > 0.6"""
     vote_matrix = pd.DataFrame(
         {0: [1, 1, 1, 1, 1]},
-        index=[0, 1, 2, 3, 4],
+        index=pd.Index([0, 1, 2, 3, 4]),
     )
     cluster_labels = [0, 0, 1, 1, 1]
 
@@ -552,7 +552,7 @@ def test_consensus_standard_divided_group():
     """Standard mode: one group divided (3/5 agree) → consensus < 0.6"""
     vote_matrix = pd.DataFrame(
         {0: [1, 1, 1, -1, -1, 1, 1, 1]},
-        index=[0, 1, 2, 3, 4, 5, 6, 7],
+        index=pd.Index([0, 1, 2, 3, 4, 5, 6, 7]),
     )
     # Group 0: 3 agree, 2 disagree. Group 1: 3 agree, 0 disagree.
     cluster_labels = [0, 0, 0, 0, 0, 1, 1, 1]
@@ -571,7 +571,7 @@ def test_consensus_standard_strongly_disputed():
     """Standard mode: one group all agree, other all disagree → consensus very low"""
     vote_matrix = pd.DataFrame(
         {0: [1, 1, 1, -1, -1, -1]},
-        index=[0, 1, 2, 3, 4, 5],
+        index=pd.Index([0, 1, 2, 3, 4, 5]),
     )
     cluster_labels = [0, 0, 0, 1, 1, 1]
 
@@ -590,7 +590,7 @@ def test_consensus_legacy_uses_raw_product():
     """Legacy mode should use raw product (not geometric mean)."""
     vote_matrix = pd.DataFrame(
         {0: [1, 1, 1, 1, 1, 1]},
-        index=[0, 1, 2, 3, 4, 5],
+        index=pd.Index([0, 1, 2, 3, 4, 5]),
     )
     cluster_labels = [0, 0, 0, 1, 1, 1]
 
@@ -609,7 +609,7 @@ def test_consensus_standard_representativeness_uses_laplace():
     """consensus_mode only affects consensus, not representativeness (which always uses Laplace)."""
     vote_matrix = pd.DataFrame(
         {0: [1, 1, 1, -1, -1, -1]},
-        index=[0, 1, 2, 3, 4, 5],
+        index=pd.Index([0, 1, 2, 3, 4, 5]),
     )
     cluster_labels = [0, 0, 0, 1, 1, 1]
 

@@ -1,14 +1,15 @@
 import numpy as np
 from numpy.typing import ArrayLike
+from sklearn.decomposition import PCA
 
 from reddwarf.utils.matrix import VoteMatrix
-from reddwarf.utils.reducer.base import ReducerModel, run_reducer
+from reddwarf.utils.reducer.base import run_reducer
 
 
 def run_pca(
     vote_matrix: VoteMatrix,
     n_components: int = 2,
-) -> tuple[np.ndarray, np.ndarray | None, ReducerModel]:
+) -> tuple[np.ndarray, np.ndarray, PCA]:
     """
     Process a prepared vote matrix to be imputed and return projected participant data,
     as well as eigenvectors and eigenvalues.
@@ -29,6 +30,8 @@ def run_pca(
     projected_participants, projected_statements, pca = run_reducer(
         vote_matrix=vote_matrix.values, n_components=n_components, reducer="pca"
     )
+    assert isinstance(pca, PCA)
+    assert projected_statements is not None
 
     return projected_participants, projected_statements, pca
 

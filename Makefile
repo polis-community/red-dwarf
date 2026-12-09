@@ -45,6 +45,9 @@ lint: ## Check linting and formatting via ruff
 	$(UV_RUN) ruff check .
 	$(UV_RUN) ruff format --check .
 
+typecheck: ## Type-check the reddwarf package and tests via ty
+	$(UV_RUN) ty check
+
 format: ## Auto-fix lint issues and format code via ruff
 	$(UV_RUN) ruff check --fix .
 	$(UV_RUN) ruff format .
