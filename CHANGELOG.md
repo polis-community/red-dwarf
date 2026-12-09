@@ -24,6 +24,9 @@
   the data actually carries, matching Polis output.
 - Skip silhouette scoring when a clusterer has no labels, and only plot initial
   center guesses for k-means clusterers.
+- Agora's ranked representative and consensus statements now break effect-size
+  ties by statement order. Tie order previously depended on the platform's numpy
+  sort, so the cram snapshot failed on some machines.
 
 ### Changes
 
