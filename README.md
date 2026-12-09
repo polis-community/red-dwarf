@@ -4,7 +4,8 @@
 ⚫⋆✦⋆⭑⋆⋆⋆⋆⋆
 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
 [![PyPI - Version](https://img.shields.io/pypi/v/red-dwarf)][pypi]
-[![Run Tests](https://github.com/polis-community/red-dwarf-democracy/actions/workflows/test.yml/badge.svg)](https://github.com/polis-community/red-dwarf-democracy/actions/workflows/test.yml)
+[![Run Tests](https://github.com/polis-community/red-dwarf/actions/workflows/test.yml/badge.svg)](https://github.com/polis-community/red-dwarf/actions/workflows/test.yml)
+[![Live Polis API Tests](https://github.com/polis-community/red-dwarf/actions/workflows/test-live.yml/badge.svg)](https://github.com/polis-community/red-dwarf/actions/workflows/test-live.yml)
 [![Deploy Docs](https://github.com/polis-community/red-dwarf/actions/workflows/deploy-docs.yml/badge.svg)](https://github.com/polis-community/red-dwarf/actions/workflows/deploy-docs.yml)
 --------
 
