@@ -263,6 +263,11 @@ def test_base_clusters_consistent_with_polis_when_seeded(polis_convo_data):
     - group centers are member-count-weighted means of base centers, as in
       Polis (dropping the weights changes the groups on medium-with-meta);
     - participants map through base clusters to groups correctly.
+
+    Every center is seeded, so `init` only picks the k-means engine. It uses
+    scikit-learn's (`init="k-means++"`): the Clojure-exact engine (`"polis"`)
+    reproduces vectorz's distance rounding, which can't tell apart points that
+    our projections place within ~1e-8 of Polis' rather than bit-for-bit.
     """
     math_data = polis_convo_data.math_data
     inputs = _load_polis_fixture_inputs(polis_convo_data)
@@ -300,6 +305,7 @@ def test_base_clusters_consistent_with_polis_when_seeded(polis_convo_data):
         k_bounds=[group_count, group_count],
         init_centers=[group["center"] for group in math_data["group-clusters"]],
         base_init_centers=polis_base_centers,
+        init="k-means++",
         random_state=0,
     ).fit(xy.to_numpy() * signs)
 

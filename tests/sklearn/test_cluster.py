@@ -9,7 +9,7 @@ from reddwarf.sklearn.cluster import (
     PolisKMeans,
     PolisKMeansDownsampler,
 )
-from tests.helpers import as_partition
+from tests.helpers import assert_matches_polis_clojure
 
 
 class TestPolisKMeans:
@@ -706,28 +706,4 @@ def test_polis_base_clustered_kmeans_matches_polis_clojure(fixture_name):
     with open(f"{fixture_dir}/clojure-output.json") as f:
         expected = json.load(f)[fixture_name]
 
-    X = np.array(inputs["xy"])
-    position = {pid: i for i, pid in enumerate(inputs["pids"])}
-    base_members = {base["id"]: base["members"] for base in expected["base"]}
-
-    def labels_by_participant(clusters, members_of):
-        labels = np.empty(len(X), dtype=int)
-        for cluster in clusters:
-            for pid in members_of(cluster):
-                labels[position[pid]] = cluster["id"]
-        return labels
-
-    est = PolisBaseClusteredKMeans(random_state=0).fit(X)
-    assert est.best_k_ == expected["best-k"]
-    assert as_partition(
-        labels_by_participant(expected["base"], lambda c: c["members"])
-    ) == as_partition(est.base_labels_)
-
-    for k, groups in expected["groups"].items():
-        est_k = PolisBaseClusteredKMeans(k_bounds=[int(k), int(k)], random_state=0)
-        est_k.fit(X)
-        expected_labels = labels_by_participant(
-            groups, lambda g: [pid for bid in g["members"] for pid in base_members[bid]]
-        )
-        assert as_partition(expected_labels) == as_partition(est_k.labels_)
-        assert est_k.best_score_ == pytest.approx(expected["silhouettes"][k])
+    assert_matches_polis_clojure(inputs["pids"], inputs["xy"], expected)

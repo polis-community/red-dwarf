@@ -301,3 +301,40 @@ def as_partition(labels) -> set[frozenset[int]]:
     for position, label in enumerate(labels):
         groups.setdefault(label, set()).add(position)
     return {frozenset(group) for group in groups.values()}
+
+
+def assert_matches_polis_clojure(pids: list[int], xy: list, expected: dict) -> None:
+    """
+    Check PolisBaseClusteredKMeans against Polis' Clojure clustering of the same
+    projections, run from a cold start by run_polis_clusters.clj: base clusters,
+    groups and silhouette for each k, and the chosen k.
+    """
+    import pytest
+
+    from reddwarf.sklearn.cluster import PolisBaseClusteredKMeans
+
+    X = np.array(xy)
+    position = {pid: i for i, pid in enumerate(pids)}
+    base_members = {base["id"]: base["members"] for base in expected["base"]}
+
+    def labels_by_participant(clusters, members_of):
+        labels = np.empty(len(X), dtype=int)
+        for cluster in clusters:
+            for pid in members_of(cluster):
+                labels[position[pid]] = cluster["id"]
+        return labels
+
+    est = PolisBaseClusteredKMeans(random_state=0).fit(X)
+    assert est.best_k_ == expected["best-k"]
+    assert as_partition(
+        labels_by_participant(expected["base"], lambda c: c["members"])
+    ) == as_partition(est.base_labels_)
+
+    for k, groups in expected["groups"].items():
+        est_k = PolisBaseClusteredKMeans(k_bounds=[int(k), int(k)], random_state=0)
+        est_k.fit(X)
+        expected_labels = labels_by_participant(
+            groups, lambda g: [pid for bid in g["members"] for pid in base_members[bid]]
+        )
+        assert as_partition(expected_labels) == as_partition(est_k.labels_), f"k={k}"
+        assert est_k.best_score_ == pytest.approx(expected["silhouettes"][k])
