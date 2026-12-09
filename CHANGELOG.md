@@ -27,6 +27,8 @@
 - Agora's ranked representative and consensus statements now break effect-size
   ties by statement order. Tie order previously depended on the platform's numpy
   sort, so the cram snapshot failed on some machines.
+- Support Python 3.14: `Vote` and `Statement` failed to build because their
+  `datetime` field shadowed the `datetime` type under lazy annotation evaluation.
 
 ### Changes
 
@@ -81,6 +83,8 @@
 - Replay Polis API responses in tests from a recorded cassette (pytest-recording),
   and block network access in tests. Add `make test-record` and `make test-live`,
   and a weekly CI job that runs the network tests against live Polis.
+- Test on every supported Python, 3.10 through 3.15, and add Python version
+  classifiers and a README badge listing them.
 
    [#115]: https://github.com/polis-community/red-dwarf/pull/115
 
