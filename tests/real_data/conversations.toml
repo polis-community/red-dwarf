@@ -1,0 +1,48 @@
+# Real Polis conversations in the real-data snapshot.
+#
+# Each needs both a conversation id (for the JSON API: math, conversation, votes)
+# and a report id (for the CSV export, the only public source that includes
+# moderated-out and unmoderated statements). Picked from the Polis conversation
+# index: https://docs.google.com/spreadsheets/d/1PnuFfLN8TNNA_7z83VAmczrmQYTzGEGA5hcQ9z5aP_8
+#
+# Counts are from that index, for orientation only.
+
+[[conversations]]
+conversation_id = "4yy3sh84js"
+report_id = "r5jsvucnwuuhw7dzjvaim"
+note = "A Universal Basic Income for Aotearoa NZ. 234 voters, 4 groups"
+
+[[conversations]]
+conversation_id = "9aczjnp8n6"
+report_id = "r7k76vmnhmnann5npxdmk"
+note = "Global Congress on IP and the Public Interest. 336 voters, 3 groups, 15 meta"
+
+[[conversations]]
+conversation_id = "6bmejxaanc"
+report_id = "r9r2va9dndmhmczcjceuy"
+note = "Improving public participation. 499 voters, 4 groups"
+
+[[conversations]]
+conversation_id = "4kaf74ejdk"
+report_id = "r4dhywtph4mwxmptbnspp"
+note = "Open Streets. 512 voters, 4 groups, 7 meta"
+
+[[conversations]]
+conversation_id = "3atycmhmer"
+report_id = "r4tykwac8thvzv35jrn53"
+note = "Protecting and restoring NZ's biodiversity. 536 voters, 2 groups, 15 meta"
+
+[[conversations]]
+conversation_id = "7uujcmcfvt"
+report_id = "r3ufzhfc4ddwwvrmfvemp"
+note = "What does fairness mean to New Zealanders. 675 voters, 2 groups, 807 statements"
+
+[[conversations]]
+conversation_id = "45xbsmnxjn"
+report_id = "r4bypmj5kymsjppdefcjv"
+note = "Share your thoughts. 1,375 voters, 2 groups, 108k votes"
+
+[[conversations]]
+conversation_id = "9wtchdmmun"
+report_id = "r2xcn2cdbmrzjmmuuytdk"
+note = "Improving Bowling Green / Warren County. 2,038 voters, 2 groups, 225k votes"

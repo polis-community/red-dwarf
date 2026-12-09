@@ -24,3 +24,6 @@ __pycache__
 # Claude research notes
 CLAUDE_*.md
 AGENTS_*.md
+
+# Real-data snapshot, downloaded by `make real-data-fetch`.
+.cache/
