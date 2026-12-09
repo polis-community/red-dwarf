@@ -220,7 +220,9 @@ def test_run_pca_real_data_above_100(polis_convo_data):
 
 
 # TODO: Find a good place to run integration tests against real remote datasets.
-@pytest.mark.skip
+@pytest.mark.skip(
+    reason="Needs live Polis API data; no home for remote integration tests yet."
+)
 def test_run_pca_real_data_testing():
     # loader = Loader(polis_id="r6iwc8tb22am6hpd8f7c5") # 20 voters, 0/146 meta WORKS
     # loader = Loader(polis_id="r5hr48j8y8mpcffk7crmk") # 27 voters, 11/63 meta WORKS strict=no

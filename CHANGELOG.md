@@ -66,6 +66,9 @@
 - Add CLAUDE.md for Claude Code guidance. ([#115][])
 - Add cram snapshot tests for Agora pipeline output.
 - Add Polis vs Agora selection comparison to cram snapshot.
+- Run cram snapshot tests in CI, and add `make check` (lint, types, unit and cram
+  tests) as the one command to run before finishing work.
+- Give every skipped test a reason.
 
    [#115]: https://github.com/polis-community/red-dwarf/pull/115
 

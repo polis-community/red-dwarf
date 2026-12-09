@@ -127,7 +127,7 @@ def test_generate_raw_matrix_simple_int_identifiers(make_votes, make_vote_matrix
     assert_frame_equal(vote_matrix, expected)
 
 
-@pytest.mark.skip
+@pytest.mark.skip(reason="Not yet implemented.")
 def test_filter_votes():
     raise
 

@@ -54,6 +54,8 @@ format: ## Auto-fix lint issues and format code via ruff
 
 test-all: test test-nb test-cram docs-build ## Run unit, notebook, and cram tests
 
+check: lint typecheck test test-cram ## Run lint, type checks, unit and cram tests (run before finishing work)
+
 # Small hint to remove gitignore'd python version file, which can confuse usage of uv.
 clean:
 	rm .python-version

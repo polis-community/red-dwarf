@@ -40,6 +40,6 @@ def test_print_repness_minimal():
     print_repness(repness=mock_repness, statements_data=mock_statements)
 
 
-@pytest.mark.skip
+@pytest.mark.skip(reason="Not yet implemented.")
 def test_print_repness_real_data():
     raise NotImplementedError
