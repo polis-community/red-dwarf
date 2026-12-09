@@ -84,7 +84,10 @@ jobs:
       - name: Install lowest direct dependencies
         run: |
           uv venv
-          uv pip install --resolution lowest-direct --editable ".[all,dev]"
+          # pandas 1.5 and older scikit-learn were built for numpy 1.x and crash
+          # alongside numpy 2, which nothing prevents. See TODO.md.
+          echo "numpy<2" > constraints.txt
+          uv pip install --resolution lowest-direct --constraint constraints.txt --editable ".[all,dev]"
 
       - name: Test with pytest
         # Old dependencies emit deprecation warnings against newer transitive
