@@ -4,15 +4,15 @@ from typing import TYPE_CHECKING, Literal, TypeAlias, Union
 from numpy.typing import NDArray
 
 from reddwarf.exceptions import try_import
-from reddwarf.sklearn.cluster import PolisKMeans
+from reddwarf.sklearn.cluster import PolisBaseClusteredKMeans, PolisKMeans
 from reddwarf.utils.clusterer.kmeans import find_best_kmeans
 
 if TYPE_CHECKING:
     from hdbscan import HDBSCAN
 
-    from reddwarf.sklearn.cluster import PolisKMeans
+    from reddwarf.sklearn.cluster import PolisBaseClusteredKMeans, PolisKMeans
 
-ClustererModel: TypeAlias = Union["HDBSCAN", "PolisKMeans"]
+ClustererModel: TypeAlias = Union["HDBSCAN", "PolisKMeans", "PolisBaseClusteredKMeans"]
 ClustererType: TypeAlias = Literal["hdbscan", "kmeans"]
 
 
@@ -23,8 +23,12 @@ def run_clusterer(
     max_group_count=5,
     init_centers=None,
     random_state=None,
+    base_clusters: bool = False,
     **clusterer_kwargs,
 ) -> ClustererModel | None:
+    if base_clusters and clusterer != "kmeans":
+        raise ValueError("base_clusters is only supported with the kmeans clusterer")
+
     match clusterer:
         case "kmeans":
             if clusterer_kwargs:
@@ -39,6 +43,16 @@ def run_clusterer(
                 k_bounds = [force_group_count, force_group_count]
             else:
                 k_bounds = [2, max_group_count]
+
+            if base_clusters:
+                return PolisBaseClusteredKMeans(
+                    n_base_clusters=100,
+                    k_bounds=k_bounds,
+                    # Force polis strategy of initiating cluster centers. See: PolisKMeans.
+                    init="polis",
+                    init_centers=init_centers,
+                    random_state=random_state,
+                ).fit(X_participants_clusterable)
 
             _, _, kmeans = find_best_kmeans(
                 X_to_cluster=X_participants_clusterable,

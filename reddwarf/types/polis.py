@@ -38,6 +38,24 @@ class PolisBaseClusters(TypedDict):
     count: list[int]
 
 
+class PolisVotesBaseEntry(TypedDict):
+    # Each list is parallel to base-clusters.id.
+    A: list[int]
+    D: list[int]
+    S: list[int]
+
+
+PolisBaseClusterKeys = TypedDict(
+    "PolisBaseClusterKeys",
+    {
+        "base-clusters": PolisBaseClusters,
+        "group-clusters": list[PolisGroupCluster],
+        "votes-base": dict[StatementId, PolisVotesBaseEntry],
+        "bidToPid": list[list[ParticipantId]],
+    },
+)
+
+
 PolisRepnessStatement = TypedDict(
     "PolisRepnessStatement",
     {

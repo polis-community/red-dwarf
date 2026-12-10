@@ -24,3 +24,9 @@ __pycache__
 # Claude research notes
 CLAUDE_*.md
 AGENTS_*.md
+
+# Real-data snapshot, downloaded by `make test-real-data-fetch`.
+.cache/
+
+# Clojure CLI classpath cache, from running tests/real_data/clojure/.
+.cpcache/

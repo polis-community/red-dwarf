@@ -71,6 +71,21 @@
   `scikit-learn>=1.5.0` (was 1.1.0), `pydantic>=2.0` (was 1.10.0), and
   `requests-ratelimiter>=0.4.1` (was 0.4.0). The old minimums failed on import
   or in k-means.
+- Add opt-in Polis-style base clustering to the Polis-compatible pipeline with
+  `run_clustering(..., base_clusters=True)`, via the new `PolisBaseClusteredKMeans`
+  estimator. Participants are grouped into up to 100 base clusters, and opinion
+  groups are found from the base-cluster centers weighted by member count, as in
+  Polis. Started from scratch, it matches Polis' Clojure clustering exactly on the
+  same projections. Polis' warm start and group-count smoothing between runs aren't
+  reproduced. The default is unchanged.
+- Add `polismath.to_polis_base_cluster_keys()` to export the `base-clusters`,
+  `group-clusters`, `votes-base` and `bidToPid` keys read by Polis-compatible
+  frontends. Without base clustering, each participant is its own base cluster.
+- Add `PolisClojureKMeans`, a k-means that matches Polis' Clojure `kmeans` from a
+  cold start, including dropping empty clusters, its stopping rule, and the
+  floating-point details of its distances, tie-breaking and means.
+  `PolisBaseClusteredKMeans` uses it for both stages when `init="polis"` (the
+  default), which makes it match Polis on real conversations where clusters empty.
 
 ### Chores
 
@@ -97,6 +112,13 @@
 - Add tests for `PolisKMeansDownsampler`, `SparsityAwareScaler`'s pipeline
   capture and error paths, `get_statement_repful_for()`, and the plotting and
   printing helpers in `data_presenter`. Coverage rises from 87% to 94%.
+- Add real-data tests against real Polis conversations, kept out of the repo. A
+  monthly workflow downloads the conversations in `tests/real_data/conversations.toml`
+  (CSV export and JSON API), runs Polis' Clojure clustering on our projections, and
+  publishes a `real-data-snapshot` prerelease asset. `make test-real-data` checks
+  our PCA and clustering against it, weekly and on PRs touching the library, and
+  `make test-real-data-report` compares our groups with Polis' saved groups.
+- Run scheduled CI jobs in the early morning, Pacific time.
 
    [#115]: https://github.com/polis-community/red-dwarf/pull/115
 

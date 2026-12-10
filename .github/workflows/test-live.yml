@@ -5,8 +5,8 @@ name: "Live Polis API Tests"
 # can't. If it fails, check the change and re-record with `make test-record`.
 on:
   schedule:
-    # Mondays, 06:00 UTC.
-    - cron: "0 6 * * 1"
+    # Mondays, 10:00 UTC (2am PST / 3am PDT).
+    - cron: "0 10 * * 1"
   workflow_dispatch:
 
 jobs:

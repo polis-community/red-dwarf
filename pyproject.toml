@@ -116,6 +116,10 @@ addopts = [
     "--strict-markers",   # Typo'd or unregistered marks are errors, not no-ops.
     "--strict-config",    # Unknown keys in this section are errors.
     "--block-network",    # Tests can't reach the internet; HTTP replays from tests/cassettes/.
+    "-m", "not real_data",  # Real-data tests need a downloaded snapshot: `make test-real-data`.
+]
+markers = [
+    "real_data: checks against real Polis conversations in the real-data snapshot (see tests/real_data/)",
 ]
 xfail_strict = true  # An xfail that starts passing fails, so stale xfails get noticed.
 filterwarnings = [

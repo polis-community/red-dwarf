@@ -1,0 +1,49 @@
+name: "Real-Data Tests"
+
+# Runs the checks in tests/real_data/ against the latest snapshot of real Polis
+# conversations, published by test-real-data-save.yml.
+on:
+  schedule:
+    # Mondays, 11:00 UTC (3am PST / 4am PDT).
+    - cron: "0 11 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "reddwarf/**"
+      - "tests/real_data/**"
+      - "tests/helpers.py"
+      - "pyproject.toml"
+
+jobs:
+  test-real-data:
+    name: Test against real Polis conversations
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "latest"
+          cache-dependency-glob: |
+            **/pyproject.toml
+          cache-suffix: real-data
+
+      - name: Create virtual environment
+        run: make venv
+
+      - name: Install dependencies
+        run: make install-dev
+
+      - name: Download snapshot
+        run: make test-real-data-fetch
+
+      - name: Run real-data tests
+        run: make test-real-data
+
+      - name: Compare with Polis' saved groups
+        if: always()
+        run: make test-real-data-report >> "$GITHUB_STEP_SUMMARY"

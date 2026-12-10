@@ -171,6 +171,9 @@ class PolisKMeansDownsampler(BaseEstimator, TransformerMixin):
     This supports mimicking "base clusters" from the Polis platform and enables
     use in sklearn pipelines where intermediate steps implement both fit and transform.
 
+    To cluster groups from base clusters the way Polis does, use
+    `PolisBaseClusteredKMeans` instead.
+
     Parameters
     ----------
     n_clusters : int, default=100

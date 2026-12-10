@@ -22,6 +22,7 @@ make docs-serve      # Serve MkDocs locally (localhost:8000)
 make test-record     # Re-record HTTP cassettes from live Polis
 make test-live       # Run network tests against live Polis instead of cassettes
 make clear-test-cache  # Clear the Loader's local HTTP cache (test_cache.sqlite)
+make test-real-data  # Check against real Polis conversations (see tests/real_data/README.md)
 ```
 
 Run a single test:

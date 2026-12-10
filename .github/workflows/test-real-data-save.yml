@@ -1,0 +1,108 @@
+name: "Save Real-Data Snapshot"
+
+# Downloads the real Polis conversations listed in tests/real_data/conversations.toml
+# (CSV export and JSON API), runs Polis' own Clojure clustering on Red-Dwarf's
+# projections of them, and publishes the result as the asset of the
+# `real-data-snapshot` prerelease. `make test-real-data` tests against that asset,
+# so neither the repo nor each test run needs to hold or fetch the raw data.
+on:
+  schedule:
+    # 1st of each month, 10:00 UTC (2am PST / 3am PDT).
+    - cron: "0 10 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: real-data-snapshot
+
+env:
+  SNAPSHOT: ${{ github.workspace }}/.cache/real-data/real-data-snapshot
+
+jobs:
+  snapshot:
+    name: Build and publish snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "latest"
+          cache-dependency-glob: |
+            **/pyproject.toml
+          cache-suffix: real-data
+
+      - name: Create virtual environment
+        run: make venv
+
+      - name: Install dependencies
+        run: make install-dev
+
+      - name: Download conversations from Polis
+        run: uv run python -m tests.real_data.snapshot download "$SNAPSHOT"
+
+      - name: Project participants with Red-Dwarf
+        run: uv run python -m tests.real_data.snapshot project "$SNAPSHOT"
+
+      # Same JDK as Polis' math/Dockerfile.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: DeLaGuardo/setup-clojure@13.7.0
+        with:
+          cli: latest
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.gitlibs
+          key: clojure-deps-${{ hashFiles('tests/real_data/clojure/deps.edn') }}
+
+      # tests/real_data/clojure/deps.edn pins the compdemocracy/polis commit.
+      - name: Cluster with Polis' Clojure
+        working-directory: tests/real_data/clojure
+        run: >
+          clojure -M run_polis_clusters.clj
+          "$SNAPSHOT/projections.json" "$SNAPSHOT/clojure-output.json"
+
+      - name: Write manifest
+        run: uv run python -m tests.real_data.snapshot manifest "$SNAPSHOT"
+
+      - name: Compare with Polis' saved groups
+        run: |
+          {
+            echo "Built by ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo "from red-dwarf ${GITHUB_SHA} and compdemocracy/polis $(jq -r .polis_commit "$SNAPSHOT/manifest.json")."
+            echo "Conversations: \`tests/real_data/conversations.toml\`. Usage: \`make test-real-data\`."
+            echo
+            uv run python -m tests.real_data.snapshot report "$SNAPSHOT"
+          } | tee notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Publish before testing: the data stands on its own, and a failing check
+      # is about Red-Dwarf, which the next PR's real-data run will surface too.
+      - name: Publish prerelease asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tar -czf real-data-snapshot.tar.gz -C "$(dirname "$SNAPSHOT")" real-data-snapshot
+          if gh release view real-data-snapshot > /dev/null 2>&1; then
+            gh release upload real-data-snapshot real-data-snapshot.tar.gz --clobber
+            gh release edit real-data-snapshot --notes-file notes.md
+          else
+            gh release create real-data-snapshot real-data-snapshot.tar.gz \
+              --prerelease --target "$GITHUB_SHA" \
+              --title "Real-data snapshot" --notes-file notes.md
+          fi
+
+      - name: Run real-data tests
+        run: make test-real-data
