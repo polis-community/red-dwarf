@@ -1,10 +1,7 @@
 """
-Build and read the real-data snapshot: real Polis conversations, plus Polis'
-own Clojure clustering run on Red-Dwarf's projections of them.
+Build and read the real-data snapshot. See tests/real_data/README.md.
 
-The snapshot is published as a GitHub release asset (tag `real-data-snapshot`)
-by .github/workflows/real-data-snapshot.yml, so neither the repo nor each test
-run needs the data. Layout:
+Layout:
 
     real-data-snapshot/
         manifest.json            # sources, commits, counts, checksums
@@ -14,14 +11,6 @@ run needs the data. Layout:
             csv/*.csv            # Polis CSV export, verbatim
             json/conversation.json, math-pca2.json, votes.json   # Polis JSON API
             json/comments.json   # all statements, incl. moderated out (from the CSV export)
-
-Usage, from the repo root:
-
-    uv run python -m tests.real_data.snapshot download DIR
-    uv run python -m tests.real_data.snapshot project DIR
-    (cd tests/real_data && clojure -M run_polis_clusters.clj DIR/projections.json DIR/clojure-output.json)
-    uv run python -m tests.real_data.snapshot manifest DIR
-    uv run python -m tests.real_data.snapshot report DIR
 """
 
 from __future__ import annotations
@@ -40,7 +29,7 @@ from pathlib import Path
 import numpy as np
 
 CONVERSATIONS_TOML = Path(__file__).with_name("conversations.toml")
-POLIS_DEPS_EDN = Path(__file__).with_name("deps.edn")
+POLIS_DEPS_EDN = Path(__file__).parent / "clojure/deps.edn"
 CSV_EXPORT_FILES = [
     "comments.csv",
     "votes.csv",
@@ -48,7 +37,11 @@ CSV_EXPORT_FILES = [
     "participant-votes.csv",
     "comment-groups.csv",
 ]
-RELEASE_TAG = "real-data-snapshot"
+
+# The conversation cut into the offline fixture: a base cluster empties and is
+# dropped, and two participants 1e-16 apart tie under Polis' distance formula.
+FIXTURE_CONVERSATION_ID = "4kaf74ejdk"
+FIXTURE_DIR = Path(__file__).parents[1] / "fixtures/polis-clojure-cold-clustering"
 
 
 def read_conversation_list() -> list[dict]:
@@ -389,10 +382,25 @@ def report(snapshot_dir: Path) -> str:
     return "\n".join(lines)
 
 
+# ---------------------------------------------------------------------------
+# fixture
+# ---------------------------------------------------------------------------
+
+
+def fixture(snapshot_dir: Path) -> None:
+    """Copy one conversation's projections and Clojure output into the offline fixture."""
+    for name in ("projections.json", "clojure-output.json"):
+        entry = _read_json(snapshot_dir / name)[FIXTURE_CONVERSATION_ID]
+        with open(FIXTURE_DIR / name, "w") as f:
+            json.dump({FIXTURE_CONVERSATION_ID: entry}, f, separators=(",", ":"))
+            f.write("\n")
+        print(f"wrote {FIXTURE_DIR / name}")
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("download", "project", "manifest", "report"):
+    for name in ("download", "project", "manifest", "report", "fixture"):
         p = sub.add_parser(name)
         p.add_argument("snapshot_dir", type=Path)
     args = parser.parse_args(argv)
@@ -406,6 +414,8 @@ def main(argv: list[str] | None = None) -> None:
         manifest(args.snapshot_dir)
     elif args.command == "report":
         print(report(args.snapshot_dir))
+    elif args.command == "fixture":
+        fixture(args.snapshot_dir)
 
 
 if __name__ == "__main__":

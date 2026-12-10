@@ -117,7 +117,7 @@
   (CSV export and JSON API), runs Polis' Clojure clustering on our projections, and
   publishes a `real-data-snapshot` prerelease asset. `make test-real-data` checks
   our PCA and clustering against it, weekly and on PRs touching the library, and
-  `make real-data-report` compares our groups with Polis' saved groups.
+  `make test-real-data-report` compares our groups with Polis' saved groups.
 - Run scheduled CI jobs in the early morning, Pacific time.
 
    [#115]: https://github.com/polis-community/red-dwarf/pull/115

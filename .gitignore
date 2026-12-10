@@ -25,8 +25,8 @@ __pycache__
 CLAUDE_*.md
 AGENTS_*.md
 
-# Real-data snapshot, downloaded by `make real-data-fetch`.
+# Real-data snapshot, downloaded by `make test-real-data-fetch`.
 .cache/
 
-# Clojure CLI classpath cache, from running tests/real_data/run_polis_clusters.clj.
+# Clojure CLI classpath cache, from running tests/real_data/clojure/.
 .cpcache/

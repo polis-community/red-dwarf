@@ -1,4 +1,4 @@
-name: "Real-Data Snapshot"
+name: "Save Real-Data Snapshot"
 
 # Downloads the real Polis conversations listed in tests/real_data/conversations.toml
 # (CSV export and JSON API), runs Polis' own Clojure clustering on Red-Dwarf's
@@ -66,11 +66,11 @@ jobs:
           path: |
             ~/.m2/repository
             ~/.gitlibs
-          key: clojure-deps-${{ hashFiles('tests/real_data/deps.edn') }}
+          key: clojure-deps-${{ hashFiles('tests/real_data/clojure/deps.edn') }}
 
-      # tests/real_data/deps.edn pins the compdemocracy/polis commit.
+      # tests/real_data/clojure/deps.edn pins the compdemocracy/polis commit.
       - name: Cluster with Polis' Clojure
-        working-directory: tests/real_data
+        working-directory: tests/real_data/clojure
         run: >
           clojure -M run_polis_clusters.clj
           "$SNAPSHOT/projections.json" "$SNAPSHOT/clojure-output.json"

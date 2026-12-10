@@ -1,6 +1,6 @@
 """
 Checks against real Polis conversations from the real-data snapshot (see
-tests/real_data/snapshot.py). Deselected by default; run with `make test-real-data`.
+tests/real_data/README.md). Deselected by default; run with `make test-real-data`.
 
 Only checks that should hold exactly live here. How closely our groups match
 Polis' saved groups depends on Polis' warm starts, so that's reported by
