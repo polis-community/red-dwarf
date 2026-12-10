@@ -251,7 +251,7 @@ def to_polis_base_cluster_keys(
     Returns:
         keys (PolisBaseClusterKeys): Values for the `base-clusters`, `group-clusters`, `votes-base` and `bidToPid` keys.
     """
-    from reddwarf.sklearn.cluster import PolisBaseClusteredKMeans
+    from reddwarf.sklearn.base_clusters import PolisBaseClusteredKMeans
 
     clustered = result.participants_df.loc[result.participants_df["to_cluster"], :]
     pids = clustered.index.to_list()

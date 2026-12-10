@@ -311,7 +311,7 @@ def assert_matches_polis_clojure(pids: list[int], xy: list, expected: dict) -> N
     """
     import pytest
 
-    from reddwarf.sklearn.cluster import PolisBaseClusteredKMeans
+    from reddwarf.sklearn.base_clusters import PolisBaseClusteredKMeans
 
     X = np.array(xy)
     position = {pid: i for i, pid in enumerate(pids)}

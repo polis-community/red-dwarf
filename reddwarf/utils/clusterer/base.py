@@ -4,13 +4,15 @@ from typing import TYPE_CHECKING, Literal, TypeAlias, Union
 from numpy.typing import NDArray
 
 from reddwarf.exceptions import try_import
-from reddwarf.sklearn.cluster import PolisBaseClusteredKMeans, PolisKMeans
+from reddwarf.sklearn.base_clusters import PolisBaseClusteredKMeans
+from reddwarf.sklearn.cluster import PolisKMeans
 from reddwarf.utils.clusterer.kmeans import find_best_kmeans
 
 if TYPE_CHECKING:
     from hdbscan import HDBSCAN
 
-    from reddwarf.sklearn.cluster import PolisBaseClusteredKMeans, PolisKMeans
+    from reddwarf.sklearn.base_clusters import PolisBaseClusteredKMeans
+    from reddwarf.sklearn.cluster import PolisKMeans
 
 ClustererModel: TypeAlias = Union["HDBSCAN", "PolisKMeans", "PolisBaseClusteredKMeans"]
 ClustererType: TypeAlias = Literal["hdbscan", "kmeans"]
