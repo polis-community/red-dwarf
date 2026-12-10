@@ -6,8 +6,11 @@ from sklearn.base import BaseEstimator, ClusterMixin
 from sklearn.metrics import silhouette_score
 from sklearn.utils.validation import check_array
 
-from reddwarf.sklearn.clojure_kmeans import PolisClojureKMeans, _core_matrix_mean
-from reddwarf.sklearn.cluster import InitStrategy, PolisKMeans
+from reddwarf.sklearn.cluster._kmeans import InitStrategy, PolisKMeans
+from reddwarf.sklearn.cluster._kmeans_clojure import (
+    PolisClojureKMeans,
+    _core_matrix_mean,
+)
 
 
 class PolisBaseClusteredKMeans(ClusterMixin, BaseEstimator):

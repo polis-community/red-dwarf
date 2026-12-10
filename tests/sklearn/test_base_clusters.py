@@ -3,7 +3,7 @@ import pytest
 from numpy.testing import assert_allclose, assert_array_equal
 from sklearn.datasets import make_blobs
 
-from reddwarf.sklearn.base_clusters import PolisBaseClusteredKMeans
+from reddwarf.sklearn.cluster import PolisBaseClusteredKMeans
 from tests.helpers import assert_matches_polis_clojure
 
 

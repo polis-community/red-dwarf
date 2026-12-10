@@ -9,8 +9,7 @@ from reddwarf.data_loader import Loader
 from reddwarf.implementations import agora
 from reddwarf.implementations.base import AnalysisOutcome
 from reddwarf.implementations.polis import run_clustering
-from reddwarf.sklearn.base_clusters import PolisBaseClusteredKMeans
-from reddwarf.sklearn.cluster import PolisKMeans
+from reddwarf.sklearn.cluster import PolisBaseClusteredKMeans, PolisKMeans
 from reddwarf.utils.polismath import extract_data_from_polismath
 from reddwarf.utils.statements import process_statements
 from tests import helpers
