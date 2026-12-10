@@ -1,35 +1,39 @@
 # Real-data tests
 
-Check Red-Dwarf against real Polis conversations and against Polis' own Clojure
-clustering, run on the same projections.
+These tests compare Red-Dwarf with real Polis conversations. They also compare
+Red-Dwarf clustering with Polis' Clojure clustering of the same projections.
 
-The data isn't in the repo. It's in the **snapshot**, a tarball published as the
+The data is not in the repo. It is in the **snapshot**: the
 [`real-data-snapshot`](https://github.com/polis-community/red-dwarf/releases/tag/real-data-snapshot)
-release. Building it downloads the conversations in `conversations.toml`, projects
-them with Red-Dwarf, and clusters those projections with Polis' Clojure at the
-commit pinned in `clojure/deps.edn`.
+release. To make the snapshot, we:
+
+1. Download the conversations in `conversations.toml`.
+2. Project them with Red-Dwarf.
+3. Cluster the projections with Polis' Clojure, at the commit in `clojure/deps.edn`.
 
 ## Run
 
 ```sh
-make test-real-data     # downloads the snapshot if missing, then runs the tests
-make test-real-data-report   # how close our groups are to Polis' saved groups (informational)
-make test-real-data-fetch    # re-download the latest snapshot
+make test-real-data          # Run the tests. Downloads the snapshot if necessary.
+make test-real-data-report   # Compare our groups with Polis' saved groups. Information only.
+make test-real-data-fetch    # Download the latest snapshot again.
 ```
 
 ## Update
 
-| When | Do |
+| Condition | Action |
 |---|---|
-| `test_projections_match_snapshot` fails (our PCA changed on purpose) | Rebuild the snapshot, then refresh the fixture |
-| Adding a conversation | Add it to `conversations.toml`, then rebuild the snapshot |
-| Moving to a newer Polis | Change `:git/sha` in `clojure/deps.edn`, then rebuild the snapshot and refresh the fixture |
-| A Clojure-match test fails | That's a Red-Dwarf bug, not stale data. Don't refresh |
+| You changed the PCA, and `test_projections_match_snapshot` fails | Save a new snapshot. Then refresh the fixture. |
+| You add a conversation to `conversations.toml` | Save a new snapshot. |
+| You change `:git/sha` in `clojure/deps.edn` | Save a new snapshot. Then refresh the fixture. |
+| A test that compares with Clojure fails | Do not refresh. Find the Red-Dwarf bug. |
 
-**Rebuild the snapshot.** Run the "Save Real-Data Snapshot" workflow from the Actions
-tab. It also runs monthly. Locally, `make test-real-data-save` builds the same
-tarball (needs Java and the Clojure CLI) but doesn't publish it.
+**Save a new snapshot.** In GitHub Actions, run the "Save Real-Data Snapshot"
+workflow. This workflow also runs each month. To make a local snapshot, run
+`make test-real-data-save`. This needs Java and the Clojure CLI. It does not
+publish the snapshot.
 
-**Refresh the fixture.** `make test-real-data-fixture` copies one conversation from the
-snapshot into `tests/fixtures/polis-clojure-cold-clustering/`, so `make check`
-can compare against Clojure without the snapshot. Commit the result.
+**Refresh the fixture.** Run `make test-real-data-fixture`. Then commit the
+changes. This command copies one conversation from the snapshot into
+`tests/fixtures/polis-clojure-cold-clustering/`. `make check` uses this fixture
+to compare with Clojure without the snapshot.
