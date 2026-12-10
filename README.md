@@ -34,15 +34,15 @@ A <em>DIM</em>ensional <em>RED</em>uction library for reproducing and experiment
 
 ## Polis-compatible vs Agora enhanced
 
-These names are for **Red-Dwarf analysis pipelines**. They are not the Polis or
-Agora platforms. See the [glossary](GLOSSARY.md). The Python imports do not
-change: `reddwarf.implementations.polis` and `reddwarf.implementations.agora`.
-
-The two pipelines have the same core: PCA and KMeans by default. They are
-different in **statement selection** and **consensus scoring**. The
-Polis-compatible pipeline keeps the legacy behavior, for comparison. The Agora
-enhanced pipeline fixes the edge cases below. It does not copy each upstream
-heuristic.
+- These names are for **Red-Dwarf analysis pipelines**, not the Polis or Agora
+  platforms. See the [glossary](GLOSSARY.md).
+- The Python imports do not change: `reddwarf.implementations.polis` and
+  `reddwarf.implementations.agora`.
+- The two pipelines have the same core: PCA and KMeans by default.
+- They are different in **statement selection** and **consensus scoring**:
+  - The Polis-compatible pipeline keeps the legacy behavior, for comparison.
+  - The Agora enhanced pipeline fixes the edge cases below. It does not copy each
+    upstream heuristic.
 
 | Feature | Polis-compatible | Agora enhanced |
 |---------|-------|-------|
@@ -51,18 +51,22 @@ heuristic.
 | **Group-aware consensus (agree)** | Legacy default: `prod(pa)` (raw product) | Top-level score: `prod(pa*(1-pd))^(1/n)`. This decreases the score for disagreement. |
 | **Output** | Only the selected statements | All candidates, ranked, with `selected` flags. Moderated-out statements are not included. |
 
-In this table, `pa` and `pd` are the smoothed agreement and disagreement
-probabilities for each group. `n` is the number of groups. The Agora enhanced
-pipeline calculates its top-level `group_aware_consensus` again from the group
-statistics. Its smoothing is different from the standard-mode consensus columns
-in `statements_df`. Thus, do not use these two outputs as equivalents.
+In this table:
+
+- `pa` and `pd` are the smoothed agreement and disagreement probabilities for
+  each group. `n` is the number of groups.
+- The Agora enhanced pipeline calculates its top-level `group_aware_consensus`
+  again from the group statistics.
+- Its smoothing is different from the standard-mode consensus columns in
+  `statements_df`. Do not use these two outputs as equivalents.
 
 ### Selection edge cases
 
-The [Polis-compatible selector tests][polis-selector-tests] record the quirks
-that we kept from Polis. The [paired pipeline tests][pipeline-selection-tests]
-run the two public pipelines on the same synthetic votes. They seed two groups
-and make sure that the group memberships are the same.
+- The [Polis-compatible selector tests][polis-selector-tests] record the quirks
+  that we kept from Polis.
+- The [paired pipeline tests][pipeline-selection-tests] run the two public
+  pipelines on the same synthetic votes. They seed two groups, and make sure
+  that the group memberships are the same.
 
 | Case | Polis-compatible behavior | Agora enhanced behavior in these tests |
 |------|------------------------------|-------------------------------|
@@ -70,58 +74,74 @@ and make sure that the group memberships are the same.
 | The two groups both agree unanimously | Equal representativeness scores can show best-agree as disagreement | Labeled as agreement |
 | A group has only passes, or no votes | A fallback can return a statement that has no agree or disagree votes | Kept as a candidate, with `selected=False`. Not included in the BH hypothesis count for representative selection. |
 
-The two pipelines also keep strong disagreement that has no agreement headline.
-Some bugs in the Red-Dwarf port dropped these results or gave an incorrect
-`n-agree`. We fixed these bugs in the **Polis-compatible pipeline** too. The
-quirks from Polis stay, for compatibility. If you use the rankings from the Agora
-enhanced pipeline, look at `selected`. Do not use each candidate as a
-recommendation.
+Also:
 
-These tests show specific improvements. They do not show that the statistics are
-better in all conditions, or that the end-to-end FDR is calibrated. The Simes and
-BH guarantees are true only when their assumptions are true. Simes combines
-evidence. It does not require both a majority and a difference between groups.
-See also the [ranker and consensus unit tests][agora-stats-tests].
+- The two pipelines keep strong disagreement that has no agreement headline.
+- Some bugs in the Red-Dwarf port dropped these results or gave an incorrect
+  `n-agree`. We fixed these bugs in the **Polis-compatible pipeline** too.
+- The quirks from Polis stay, for compatibility.
+- If you use the rankings from the Agora enhanced pipeline, look at `selected`.
+  Do not use each candidate as a recommendation.
+
+Limits:
+
+- These tests show specific improvements. They do not show that the statistics
+  are better in all conditions, or that the end-to-end FDR is calibrated.
+- The Simes and BH guarantees are true only when their assumptions are true.
+- Simes combines evidence. It does not require both a majority and a difference
+  between groups.
+- See also the [ranker and consensus unit tests][agora-stats-tests].
 
 ### How Polis compatibility is tested
 
-The [small-conversation parity test][polis-parity-tests] calculates the results
-again from saved votes and statement metadata. Then it compares them with raw
-Polis `/api/v3/math/pca2` responses, saved as `math-pca2.json`. The two
-[fixtures][polis-fixtures] have 23 and 27 participants. The test checks PCA,
-projections, group memberships, extremity, priorities, representative
-statements, consensus, and group-aware consensus. Where necessary, it uses
-numerical tolerances.
+- **Small conversations.** The [parity test][polis-parity-tests] calculates the
+  results again from saved votes and statement metadata. Then it compares them
+  with raw Polis `/api/v3/math/pca2` responses, saved as `math-pca2.json`.
+  - The two [fixtures][polis-fixtures] have 23 and 27 participants.
+  - It checks PCA, projections, group memberships, extremity, priorities,
+    representative statements, consensus, and group-aware consensus.
+  - Where necessary, it uses numerical tolerances.
+  - This is a **controlled comparison**. We align the PCA signs. The group count
+    and the initial centers come from the API. We supply the IDs of the
+    participants to keep.
+  - Thus, it does not show that the group count or history is the same as Polis
+    without help. It does not run the Clojure implementation.
+- **Larger conversations.** The [real-data tests][real-data-tests] use
+  8 real Polis conversations, of 174 to 1,583 participants. They are not part of
+  the default test run.
+  - They check our projections against Polis' saved base-cluster centers.
+  - They run Polis' Clojure clustering on our projections, and check that base
+    clustering gives the same result.
+- **Data loading.** The [live-loader tests][loader-tests] check data download and
+  data compatibility. They do not check the full pipeline against live
+  conversations.
 
-This is a **controlled comparison**. We align the PCA signs. The group count and
-the initial centers come from the API. We supply the IDs of the participants to
-keep. Thus, the test does not show that the group count or history is the same
-as Polis without help. It does not run the Clojure implementation again.
-[Live-loader tests][loader-tests] check data download and data compatibility.
-They do not check the full pipeline against all live conversations.
+### Base clusters
 
-### Base clusters and eventual display buckets
-
-By default, the Polis platform first puts participant projections into a maximum
-of 100 **base clusters**. Then it finds opinion groups from the weighted centers
-of these base clusters. This is an approximation for scale. Its purpose is not
-only to draw fewer dots.
-
-By default, Red-Dwarf finds opinion groups directly from participant projections.
-The analysis does not need base clusters. When participants stay separate, the
-group search keeps more detail.
-
-The Polis-compatible pipeline can use Polis-style base clustering. To use it, set
-`run_clustering(..., base_clusters=True)`. From a cold start, it gives the same
-result as Polis' Clojure clustering on the same projections. Polis also keeps
-clustering state from previous runs. Red-Dwarf does not. Thus, above 100
-participants, the results can be a little different from the results that Polis
-shows. The Agora enhanced pipeline does not support base clustering.
-
-For Polis-compatible frontends, use `reddwarf.utils.polismath.to_polis_base_cluster_keys()`.
-It exports the `base-clusters`, `group-clusters`, `votes-base` and `bidToPid`
-keys from a Polis-compatible result, with or without base clustering. Without
-base clustering, each participant is a base cluster.
+- **Polis.** By default, Polis first puts participant projections into a maximum
+  of 100 **base clusters**. Then it finds opinion groups from the weighted
+  centers of these base clusters.
+  - This is an approximation for scale. Its purpose is not only to draw fewer
+    dots.
+- **Red-Dwarf, by default.** Red-Dwarf finds opinion groups directly from
+  participant projections.
+  - The analysis does not need base clusters.
+  - When participants stay separate, the group search keeps more detail.
+- **Red-Dwarf, with base clusters.** The Polis-compatible pipeline can use
+  Polis-style base clustering. To use it, set
+  `run_clustering(..., base_clusters=True)`.
+  - From a cold start, it gives the same result as Polis' Clojure clustering on
+    the same projections.
+  - Polis also keeps clustering state from previous runs. Red-Dwarf does not.
+    Thus, above 100 participants, the results can be a little different from the
+    results that Polis shows.
+  - The Agora enhanced pipeline does not support base clustering.
+- **Export for Polis-compatible frontends.** Use
+  `reddwarf.utils.polismath.to_polis_base_cluster_keys()`.
+  - It exports the `base-clusters`, `group-clusters`, `votes-base` and
+    `bidToPid` keys from a Polis-compatible result.
+  - It works with or without base clustering. Without base clustering, each
+    participant is a base cluster.
 
 Agora enhanced roadmap: simpler input and output APIs, better default algorithms, less DataFrame complexity, and more outputs.
 
@@ -237,6 +257,7 @@ See [`CHANGELOG.md`][changelog].
    [polis-parity-tests]: https://github.com/polis-community/red-dwarf/blob/main/tests/implementations/test_polis.py
    [polis-fixtures]: https://github.com/polis-community/red-dwarf/blob/main/tests/conftest.py
    [loader-tests]: https://github.com/polis-community/red-dwarf/blob/main/tests/test_data_loader.py
+   [real-data-tests]: https://github.com/polis-community/red-dwarf/blob/main/tests/real_data/README.md
 
    [pacmap]: https://github.com/YingfanWang/PaCMAP
    [umap]: https://github.com/lmcinnes/umap
