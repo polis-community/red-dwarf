@@ -19,8 +19,8 @@ Usage, from the repo root:
 
     uv run python -m tests.real_data.snapshot download DIR
     uv run python -m tests.real_data.snapshot project DIR
-    (cd polis/math && clojure -M /path/to/red-dwarf/tests/real_data/run_polis_clusters.clj DIR/projections.json DIR/clojure-output.json)
-    uv run python -m tests.real_data.snapshot manifest DIR --polis-commit SHA
+    (cd tests/real_data && clojure -M run_polis_clusters.clj DIR/projections.json DIR/clojure-output.json)
+    uv run python -m tests.real_data.snapshot manifest DIR
     uv run python -m tests.real_data.snapshot report DIR
 """
 
@@ -30,6 +30,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import warnings
@@ -39,6 +40,7 @@ from pathlib import Path
 import numpy as np
 
 CONVERSATIONS_TOML = Path(__file__).with_name("conversations.toml")
+POLIS_DEPS_EDN = Path(__file__).with_name("deps.edn")
 CSV_EXPORT_FILES = [
     "comments.csv",
     "votes.csv",
@@ -275,7 +277,14 @@ def _git_commit() -> str:
     ).stdout.strip()
 
 
-def manifest(snapshot_dir: Path, polis_commit: str) -> None:
+def polis_commit() -> str:
+    """The compdemocracy/polis commit that run_polis_clusters.clj runs, from deps.edn."""
+    match = re.search(r':git/sha\s+"([0-9a-f]{40})"', POLIS_DEPS_EDN.read_text())
+    assert match, f"No :git/sha in {POLIS_DEPS_EDN}"
+    return match.group(1)
+
+
+def manifest(snapshot_dir: Path) -> None:
     notes = {c["conversation_id"]: c for c in read_conversation_list()}
     conversations = []
     for convo_id in conversation_ids(snapshot_dir):
@@ -306,7 +315,7 @@ def manifest(snapshot_dir: Path, polis_commit: str) -> None:
         {
             "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "red_dwarf_commit": _git_commit(),
-            "polis_commit": polis_commit,
+            "polis_commit": polis_commit(),
             "conversations": conversations,
             "files": files,
         },
@@ -386,8 +395,6 @@ def main(argv: list[str] | None = None) -> None:
     for name in ("download", "project", "manifest", "report"):
         p = sub.add_parser(name)
         p.add_argument("snapshot_dir", type=Path)
-        if name == "manifest":
-            p.add_argument("--polis-commit", required=True)
     args = parser.parse_args(argv)
 
     warnings.simplefilter("ignore")
@@ -396,7 +403,7 @@ def main(argv: list[str] | None = None) -> None:
     elif args.command == "project":
         project(args.snapshot_dir)
     elif args.command == "manifest":
-        manifest(args.snapshot_dir, args.polis_commit)
+        manifest(args.snapshot_dir)
     elif args.command == "report":
         print(report(args.snapshot_dir))
 

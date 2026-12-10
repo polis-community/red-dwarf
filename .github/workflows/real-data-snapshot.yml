@@ -18,8 +18,6 @@ concurrency:
   group: real-data-snapshot
 
 env:
-  # compdemocracy/polis commit whose Clojure clustering the snapshot records.
-  POLIS_COMMIT: ae153701f7a75b8459d9d833d1e270a73c15ec16
   SNAPSHOT: ${{ github.workspace }}/.cache/real-data/real-data-snapshot
 
 jobs:
@@ -53,15 +51,7 @@ jobs:
       - name: Project participants with Red-Dwarf
         run: uv run python -m tests.real_data.snapshot project "$SNAPSHOT"
 
-      - name: Check out Polis
-        uses: actions/checkout@v7
-        with:
-          repository: compdemocracy/polis
-          ref: ${{ env.POLIS_COMMIT }}
-          path: polis
-          sparse-checkout: math
-
-      # Same JDK as polis/math/Dockerfile.
+      # Same JDK as Polis' math/Dockerfile.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -76,22 +66,23 @@ jobs:
           path: |
             ~/.m2/repository
             ~/.gitlibs
-          key: clojure-deps-${{ hashFiles('polis/math/deps.edn') }}
+          key: clojure-deps-${{ hashFiles('tests/real_data/deps.edn') }}
 
+      # tests/real_data/deps.edn pins the compdemocracy/polis commit.
       - name: Cluster with Polis' Clojure
-        working-directory: polis/math
+        working-directory: tests/real_data
         run: >
-          clojure -M "$GITHUB_WORKSPACE/tests/real_data/run_polis_clusters.clj"
+          clojure -M run_polis_clusters.clj
           "$SNAPSHOT/projections.json" "$SNAPSHOT/clojure-output.json"
 
       - name: Write manifest
-        run: uv run python -m tests.real_data.snapshot manifest "$SNAPSHOT" --polis-commit "$POLIS_COMMIT"
+        run: uv run python -m tests.real_data.snapshot manifest "$SNAPSHOT"
 
       - name: Compare with Polis' saved groups
         run: |
           {
             echo "Built by ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-            echo "from red-dwarf ${GITHUB_SHA} and compdemocracy/polis ${POLIS_COMMIT}."
+            echo "from red-dwarf ${GITHUB_SHA} and compdemocracy/polis $(jq -r .polis_commit "$SNAPSHOT/manifest.json")."
             echo "Conversations: \`tests/real_data/conversations.toml\`. Usage: \`make test-real-data\`."
             echo
             uv run python -m tests.real_data.snapshot report "$SNAPSHOT"

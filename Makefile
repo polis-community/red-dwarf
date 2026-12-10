@@ -45,7 +45,6 @@ test-live: ## Run network tests against live Polis instead of cassettes
 REAL_DATA_DIR ?= .cache/real-data
 REAL_DATA_SNAPSHOT := $(abspath $(REAL_DATA_DIR))/real-data-snapshot
 REAL_DATA_URL ?= https://github.com/polis-community/red-dwarf/releases/download/real-data-snapshot/real-data-snapshot.tar.gz
-POLIS_MATH_DIR ?= ../polis/math
 
 real-data-fetch: ## Download the latest real-data snapshot of Polis conversations (see tests/real_data/)
 	rm -rf $(REAL_DATA_SNAPSHOT) && mkdir -p $(REAL_DATA_DIR)
@@ -58,14 +57,13 @@ test-real-data: ## Run checks against real Polis conversations, fetching the sna
 real-data-report: ## Print how closely Red-Dwarf's groups match Polis' on the real-data snapshot
 	@$(UV_RUN) python -m tests.real_data.snapshot report $(REAL_DATA_SNAPSHOT)
 
-real-data-snapshot: ## Build the real-data snapshot from live Polis (needs the Clojure CLI and a polis checkout at POLIS_MATH_DIR)
+real-data-snapshot: ## Build the real-data snapshot from live Polis (needs Java and the Clojure CLI)
 	rm -rf $(REAL_DATA_SNAPSHOT)
 	$(UV_RUN) python -m tests.real_data.snapshot download $(REAL_DATA_SNAPSHOT)
 	$(UV_RUN) python -m tests.real_data.snapshot project $(REAL_DATA_SNAPSHOT)
-	cd $(POLIS_MATH_DIR) && clojure -M $(abspath tests/real_data/run_polis_clusters.clj) \
+	cd tests/real_data && clojure -M run_polis_clusters.clj \
 		$(REAL_DATA_SNAPSHOT)/projections.json $(REAL_DATA_SNAPSHOT)/clojure-output.json
-	$(UV_RUN) python -m tests.real_data.snapshot manifest $(REAL_DATA_SNAPSHOT) \
-		--polis-commit $$(git -C $(POLIS_MATH_DIR) rev-parse HEAD)
+	$(UV_RUN) python -m tests.real_data.snapshot manifest $(REAL_DATA_SNAPSHOT)
 	tar -czf $(REAL_DATA_DIR)/real-data-snapshot.tar.gz -C $(REAL_DATA_DIR) real-data-snapshot
 
 test-cram: ## Run cram snapshot tests

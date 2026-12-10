@@ -1,0 +1,8 @@
+;; Polis' Clojure math, for run_polis_clusters.clj. Run from this directory:
+;;   clojure -M run_polis_clusters.clj projections.json clojure-output.json
+;; The Clojure CLI fetches and caches compdemocracy/polis at this commit, so no
+;; checkout is needed. snapshot.py reads the commit from here for the manifest.
+{:deps {compdemocracy/polis-math
+        {:git/url "https://github.com/compdemocracy/polis"
+         :git/sha "ae153701f7a75b8459d9d833d1e270a73c15ec16"
+         :deps/root "math"}}}

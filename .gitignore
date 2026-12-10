@@ -27,3 +27,6 @@ AGENTS_*.md
 
 # Real-data snapshot, downloaded by `make real-data-fetch`.
 .cache/
+
+# Clojure CLI classpath cache, from running tests/real_data/run_polis_clusters.clj.
+.cpcache/
