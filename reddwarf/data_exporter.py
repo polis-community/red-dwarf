@@ -365,6 +365,8 @@ class Exporter:
         total_voters = (
             len(set(vote["participant_id"] for vote in self.votes)) if self.votes else 0
         )
+        in_conv = (self.math or {}).get("in-conv")
+        voters_in_conv = len(in_conv) if in_conv is not None else total_voters
         total_commenters = (
             len(set(comment["participant_id"] for comment in self.comments))
             if self.comments
@@ -391,7 +393,7 @@ class Exporter:
             f.write(f'topic,"{topic}"\n')
             f.write(f"url,{url}\n")
             f.write(f"voters,{total_voters}\n")
-            f.write(f"voters-in-conv,{total_voters}\n")
+            f.write(f"voters-in-conv,{voters_in_conv}\n")
             f.write(f"commenters,{total_commenters}\n")
             f.write(f"comments,{total_comments}\n")
             f.write(f"groups,{total_groups}\n")
